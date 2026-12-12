@@ -66,8 +66,10 @@ def recorrido(p, sencillo, previo=None):
         log['sin_simular'].append(r.method + ' ' + path)
         return ok({'detail': 'no simulado'}, 404)
 
+    page_dialogs = []
     ctx.route(lambda u: 'supabase.co' in u or 'onrender.com' in u, api)
     page = ctx.new_page()
+    page.on('dialog', lambda d: (print('DIALOGO:', d.message), d.accept()))
     page.on('pageerror', lambda e: log['errores'].append('pageerror: ' + str(e)[:300]))
     page.on('console', lambda m: m.type == 'error' and log['errores'].append(m.text[:300]))
     base = 'http://127.0.0.1:4300'
@@ -101,7 +103,7 @@ def recorrido(p, sencillo, previo=None):
         if previo:
             pulsa('reanudar entrenamiento'); foto('reanudado')
         else:
-            pulsa('empezar entrenamiento'); pulsa('^prensa de piernas'); foto('ejercicio abierto')
+            pulsa('empezar entrenamiento'); pulsa('^prensa de piernas'); pulsa('serie 1'); foto('ejercicio abierto')
             peso = page.locator('input[aria-label^="Peso en kg"]').locator('visible=true')
             reps = page.locator('input[aria-label*="epeticiones"], input[aria-label^="Reps"]').locator('visible=true')
             print('inputs peso', peso.count(), 'reps', reps.count(), 'todos', page.evaluate("[...document.querySelectorAll('input')].map(i=>i.getAttribute('aria-label'))"))
@@ -109,7 +111,7 @@ def recorrido(p, sencillo, previo=None):
             if reps.count(): reps.first.fill('9')
             pulsa('(completar|registrar|guardar).*serie|serie.*(hecha|completada)|^completar'); foto('serie hecha')
             page.wait_for_timeout(2500)
-            page.reload(); page.wait_for_timeout(3000); pulsa('reanudar entrenamiento'); pulsa('^prensa de piernas'); foto('de vuelta tras recargar')
+            page.reload(); page.wait_for_timeout(3000); pulsa('reanudar entrenamiento'); pulsa('^prensa de piernas'); pulsa('serie 1'); foto('de vuelta tras recargar')
             print('peso recuperado:', [peso.nth(i).input_value() for i in range(peso.count())])
             pulsa('finalizar entrenamiento'); foto('al finalizar')
             if pulsa('^(sí|confirmar)|finalizar (de todos modos|igualmente|sesión)'): foto('confirmado')

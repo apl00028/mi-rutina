@@ -135,7 +135,7 @@ describe('Home V2', () => {
   });
 
   it('shows an in-progress workout as the primary continuation action', async () => {
-    const fixture = await render(goalRow(), [], { workouts: [{ workoutId: 'w', routineId: 'r', sessionId: 's', status: 'in_progress', sets: [] }] });
+    const fixture = await render(goalRow(), [], { workouts: [{ workoutId: 'w', routineId: 'routine-1', sessionId: 's', status: 'in_progress', sets: [] }] });
     expect(text(fixture)).toContain('Continuar entrenamiento');
     (fixture.nativeElement.querySelector('.training-card') as HTMLButtonElement).click();
     expect(navigateByUrl).toHaveBeenCalledWith('/entrenar');

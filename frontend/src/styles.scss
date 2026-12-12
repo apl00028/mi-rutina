@@ -227,3 +227,35 @@ html.aptus-reduce-motion *::after {
   scroll-behavior: auto !important;
   transition-duration: 0.001ms !important;
 }
+
+/*
+ * Modo sencillo: solo gimnasio y lo imprescindible en pantalla.
+ * Los datos no se borran; al desactivarlo vuelve todo.
+ */
+.aptus-simple {
+  a[href='/nutricion'],
+  a[href='/salud'],
+  a[href='/ajustes/objetivo'],
+  a[href='/ajustes/perfil-deportivo'],
+  .home-page .goal-section,
+  .home-page app-goal-progress,
+  .home-page .nutrition-row,
+  .home-page .calendar-disclosure,
+  .training-discipline-selector,
+  .training-view-tabs,
+  .train-page .routine-overview .page-header .muted,
+  .train-page .workout-header .muted,
+  .train-page .session-rest-control,
+  .train-page .warmup-section,
+  .train-page .exercise-trend,
+  .train-page .previous-exercise > strong,
+  .train-page .today-performance,
+  .train-page .progression-suggestion,
+  .train-page .workout-id {
+    display: none !important;
+  }
+
+  .bottom-nav:not(.trainer-bottom-nav) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

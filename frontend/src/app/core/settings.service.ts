@@ -25,6 +25,7 @@ export interface AptusSettings {
   theme: ThemePreference;
   textSize: TextSizePreference;
   reduceMotion: boolean;
+  simpleMode: boolean;
 }
 
 export const DEFAULT_SETTINGS:
@@ -35,7 +36,8 @@ export const DEFAULT_SETTINGS:
   confirmBeforeFinish: true,
   theme: 'system',
   textSize: 'normal',
-  reduceMotion: false
+  reduceMotion: false,
+  simpleMode: false
 };
 
 const STORAGE_KEY =
@@ -197,7 +199,9 @@ export class SettingsService {
           ? value.textSize
           : 'normal',
       reduceMotion:
-        Boolean(value.reduceMotion)
+        Boolean(value.reduceMotion),
+      simpleMode:
+        Boolean(value.simpleMode)
     };
   }
 
@@ -214,7 +218,13 @@ export class SettingsService {
       'aptus-text-small',
       'aptus-text-normal',
       'aptus-text-large',
-      'aptus-reduce-motion'
+      'aptus-reduce-motion',
+      'aptus-simple'
+    );
+
+    root.classList.toggle(
+      'aptus-simple',
+      settings.simpleMode
     );
 
     root.classList.add(

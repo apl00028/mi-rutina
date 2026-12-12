@@ -61,6 +61,7 @@ export class Home implements OnInit {
   readonly todayError = signal(false);
   readonly hasActiveRoutine = signal(false);
   readonly hasActiveWorkout = signal(false);
+  private activeRoutineId: string | null = null;
   readonly todayMealsCompleted = signal<number | null>(null);
   readonly todayMealsTotal = signal<number | null>(null);
   readonly calendarMonth = signal(localDateKey(new Date()).slice(0, 7));
@@ -100,7 +101,9 @@ export class Home implements OnInit {
       this.history.load(refresh)
     ]);
     this.hasActiveWorkout.set(
-      this.history.workouts().some(workout => workout.status === 'in_progress')
+      this.history.workouts().some(workout =>
+        workout.status === 'in_progress' &&
+        (!this.activeRoutineId || !workout.routineId || workout.routineId === this.activeRoutineId))
     );
   }
 
@@ -228,6 +231,9 @@ export class Home implements OnInit {
         firstValueFrom(this.http.get<DashboardNutritionPlan[]>(`${this.apiUrl}/nutrition/plans`, { headers }))
       ]);
       this.hasActiveRoutine.set(routineResult.status === 'fulfilled');
+      this.activeRoutineId = routineResult.status === 'fulfilled'
+        ? (routineResult.value as { routineId?: string } | null)?.routineId ?? null
+        : null;
       if (nutritionResult.status === 'fulfilled') {
         await this.loadTodayNutrition(nutritionResult.value, headers);
       }

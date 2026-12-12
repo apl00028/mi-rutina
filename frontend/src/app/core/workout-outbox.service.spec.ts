@@ -46,3 +46,9 @@ it('detects old sessions after returning and snoozes without finishing them',()=
  expect(TestBed.runInInjectionContext(()=>new WorkoutInactivityService()).idle(workout)).toBe(false);
  expect(reminder.idle({...workout,workoutId:'fresh',sets:[{completedAt:new Date().toISOString()}]})).toBe(false);
 });
+it('keeps a rejected session without blocking the ones queued behind it',async()=>{
+ outbox.enqueue(snapshot);outbox.enqueue({...snapshot,workoutId:'second'});const run=outbox.sync();await tick();
+ http.expectOne(`${environment.apiUrl}/workouts/same-id`).flush({}, {status:422,statusText:'Invalid'});await tick();
+ http.expectOne(`${environment.apiUrl}/workouts/second`).flush({...snapshot,workoutId:'second'});await run;
+ expect(outbox.snapshots().map(row=>row.workoutId)).toEqual(['same-id']);
+});

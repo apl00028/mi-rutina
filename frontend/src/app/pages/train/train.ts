@@ -735,8 +735,15 @@ export class Train implements OnInit, OnDestroy {
       return;
     }
 
+    // Puede quedar sin terminar una sesión de una rutina anterior:
+    // buscamos la que pertenezca a la rutina activa.
     const active = this.workoutHistory().find(
-      workout => workout.status === 'in_progress'
+      workout =>
+        workout.status === 'in_progress' &&
+        (!workout.routineId || workout.routineId === routine.routineId) &&
+        routine.sessions.some(
+          session => session.sessionId === workout.sessionId
+        )
     );
 
     if (!active) {
@@ -1060,6 +1067,7 @@ export class Train implements OnInit, OnDestroy {
       this.settingsService
         .settings()
         .showRir &&
+      !this.settingsService.settings().simpleMode &&
       Boolean(exercise.targetRir)
     );
   }
@@ -3913,6 +3921,16 @@ export class Train implements OnInit, OnDestroy {
         ? null
         : Number(value);
 
+    // El servidor solo admite repeticiones y segundos enteros: un decimal
+    // hacía fallar el guardado de todo el entrenamiento.
+    if (
+      (field === 'reps' || field === 'durationSeconds') &&
+      numericValue !== null &&
+      !Number.isInteger(numericValue)
+    ) {
+      return;
+    }
+
     if (
       numericValue !== null &&
       (
@@ -3978,6 +3996,16 @@ export class Train implements OnInit, OnDestroy {
       value === ''
         ? null
         : Number(value);
+
+    // El servidor solo admite repeticiones y segundos enteros: un decimal
+    // hacía fallar el guardado de todo el entrenamiento.
+    if (
+      (field === 'reps' || field === 'durationSeconds') &&
+      numericValue !== null &&
+      !Number.isInteger(numericValue)
+    ) {
+      return;
+    }
 
     if (
       numericValue !== null &&
@@ -4879,7 +4907,8 @@ export class Train implements OnInit, OnDestroy {
 
     try {
       await this.saveLatestWorkout({
-        showLoading: true
+        // Sin bloquear la pantalla: con mala cobertura se perdían toques.
+        showLoading: false
       });
 
     } catch (err: any) {

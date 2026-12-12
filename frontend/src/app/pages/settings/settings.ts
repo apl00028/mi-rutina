@@ -1256,6 +1256,20 @@ export class SettingsTraining {
       </header>
 
       <section class="settings-panel">
+
+        <button
+          type="button"
+          class="settings-toggle-row"
+          role="switch"
+          [attr.aria-checked]="simpleMode()"
+          (click)="toggleSimpleMode()"
+        >
+          <span>
+            <strong>Modo sencillo</strong>
+            <small>Solo gimnasio, con menos datos en pantalla y letra grande.</small>
+          </span>
+          <span class="switch" aria-hidden="true" [class.on]="simpleMode()"></span>
+        </button>
         <div class="settings-field">
           <span>Tema</span>
 
@@ -1426,6 +1440,18 @@ export class SettingsAppearance {
       .reduceMotion;
   }
 
+
+  simpleMode(): boolean {
+    return this.settingsService.settings().simpleMode;
+  }
+
+  toggleSimpleMode(): void {
+    const simpleMode = !this.simpleMode();
+    this.settingsService.update({
+      simpleMode,
+      textSize: simpleMode ? 'large' : 'normal'
+    });
+  }
 
   setTheme(
     theme: ThemePreference

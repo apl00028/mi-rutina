@@ -97,22 +97,31 @@ export class WorkoutOutboxService implements OnDestroy {
     const flight = Promise.resolve().then(async () => {
       try {
         const rows = this.read(owner); this.pendingCount.set(rows.length);
+        let rejected = false;
         for (const row of rows) {
-          await this.blockers.get(row.workoutId); this.blockers.delete(row.workoutId);
-          if (this.auth.user()?.id !== owner) return;
-          const token = await this.auth.getAccessToken();
-          if (!token || this.auth.user()?.id !== owner) return;
-          const saved = await firstValueFrom(this.http.put<FinishedSnapshot>(
-            `${environment.apiUrl}/workouts/${encodeURIComponent(row.workoutId)}`, row,
-            {headers: new HttpHeaders({Authorization: `Bearer ${token}`})},
-          ).pipe(timeout(15000)));
-          if (saved.workoutId !== row.workoutId || saved.status !== 'finished') throw new Error('Unconfirmed workout');
-          const remaining = this.read(owner).filter(item => item.workoutId !== row.workoutId);
-          localStorage.setItem(this.key(owner), JSON.stringify(remaining));
-          this.confirmed.set(owner, [...(this.confirmed.get(owner) ?? []).filter(item => item.workoutId !== saved.workoutId), saved]);
-          if (this.auth.user()?.id === owner) void this.telemetry.track({event_name:'workout_completed',route:'/entrenar',metadata:{}});
-          if (this.auth.user()?.id === owner) { this.pendingCount.set(remaining.length); this.error.set(''); }
+          try {
+            await this.blockers.get(row.workoutId); this.blockers.delete(row.workoutId);
+            if (this.auth.user()?.id !== owner) return;
+            const token = await this.auth.getAccessToken();
+            if (!token || this.auth.user()?.id !== owner) return;
+            const saved = await firstValueFrom(this.http.put<FinishedSnapshot>(
+              `${environment.apiUrl}/workouts/${encodeURIComponent(row.workoutId)}`, row,
+              {headers: new HttpHeaders({Authorization: `Bearer ${token}`})},
+            ).pipe(timeout(15000)));
+            if (saved.workoutId !== row.workoutId || saved.status !== 'finished') throw new Error('Unconfirmed workout');
+            const remaining = this.read(owner).filter(item => item.workoutId !== row.workoutId);
+            localStorage.setItem(this.key(owner), JSON.stringify(remaining));
+            this.confirmed.set(owner, [...(this.confirmed.get(owner) ?? []).filter(item => item.workoutId !== saved.workoutId), saved]);
+            if (this.auth.user()?.id === owner) void this.telemetry.track({event_name:'workout_completed',route:'/entrenar',metadata:{}});
+            if (this.auth.user()?.id === owner) { this.pendingCount.set(remaining.length); this.error.set(''); }
+          } catch (error) {
+            // Una sesión que el servidor rechaza no debe retener a las demás.
+            const status = (error as { status?: number }).status ?? 0;
+            if (status < 400 || status >= 500 || status === 401 || status === 429) throw error;
+            rejected = true;
+          }
         }
+        if (rejected && this.auth.user()?.id === owner) this.error.set('Sesión guardada en este dispositivo, pendiente de sincronizar.');
       } catch { if (this.auth.user()?.id === owner) this.error.set('Sesión guardada en este dispositivo, pendiente de sincronizar.'); }
     }).finally(() => { this.flight = undefined; if (this.queuedDuringFlight) void this.sync(); });
     this.flight = flight; await flight;

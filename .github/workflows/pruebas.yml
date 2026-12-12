@@ -23,7 +23,7 @@ jobs:
           name: web
           path: frontend/dist/frontend/browser
           retention-days: 3
-      - run: npx ng test --watch=false
+      - run: npx ng test --watch=false --isolate
   servidor:
     runs-on: ubuntu-latest
     defaults:

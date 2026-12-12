@@ -61,7 +61,8 @@ def recorrido(p, sencillo, previo=None):
         if path == '/routines/active': return ok(rutina('nueva' if previo else 'r1'))
         if path == '/routines/anterior': return ok(rutina('anterior'))
         if path == '/workouts': return ok(workouts)
-        if path == '/exercises': return ok([])
+        if path == '/exercises' or path in ('/routines', '/running/sessions', '/swimming/sessions'): return ok([])
+        if path == '/telemetry/events': return ok({})
         log['sin_simular'].append(r.method + ' ' + path)
         return ok({'detail': 'no simulado'}, 404)
 
@@ -96,7 +97,7 @@ def recorrido(p, sencillo, previo=None):
             sw.click(); page.wait_for_timeout(800)
         foto('apariencia')
         page.goto(base + '/'); page.wait_for_timeout(2500); foto('inicio')
-        page.goto(base + '/entrenar/rutina'); page.wait_for_timeout(2500); foto('entrenar')
+        page.goto(base + '/entrenar'); page.wait_for_timeout(2500); foto('entrenar')
         if previo:
             pulsa('continuar|reanudar|seguir'); foto('reanudado')
         else:

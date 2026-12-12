@@ -8,6 +8,7 @@ import {
 import { Component, OnDestroy, OnInit, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import {
   LucideCheck,
@@ -425,6 +426,7 @@ export class Train implements OnInit, OnDestroy {
     await this.loadRoutine();
     await this.loadWorkoutHistory();
     this.restoreActiveWorkout();
+    await this.restoreRecentWorkoutFromOtherRoutine();
     this.checkInactivity();
     this.inactivityTimer = setInterval(this.checkInactivity, 60000);
     document.addEventListener('visibilitychange', this.checkInactivity);
@@ -776,6 +778,42 @@ export class Train implements OnInit, OnDestroy {
       .setIdle();
   }
 
+
+  // Si la rutina activa cambia a mitad de un entrenamiento (el entrenador asigna
+  // otra), la sesión a medias de las últimas 12 horas se puede seguir terminando.
+  private async restoreRecentWorkoutFromOtherRoutine(): Promise<void> {
+    const routine = this.routine();
+    if (!routine || this.activeWorkout()) return;
+
+    const workout = this.workoutHistory().find(
+      candidate =>
+        candidate.status === 'in_progress' &&
+        Boolean(candidate.routineId) &&
+        candidate.routineId !== routine.routineId &&
+        Date.now() - Date.parse(candidate.startedAt ?? '') < 12 * 60 * 60 * 1000
+    );
+    if (!workout) return;
+
+    try {
+      const token = await this.auth.getAccessToken();
+      if (!token) return;
+      const previous = this.normalizeRoutine(await firstValueFrom(
+        this.http.get<Routine>(
+          `${this.apiUrl}/routines/${encodeURIComponent(workout.routineId)}`,
+          { headers: new HttpHeaders({ Authorization: `Bearer ${token}` }) }
+        )
+      ));
+      const session = previous?.sessions.find(
+        candidate => candidate.sessionId === workout.sessionId
+      );
+      if (!session || this.destroyed) return;
+      this.activeWorkout.set(workout);
+      this.activeSession.set(session);
+      this.workoutExecutionVisible.set(false);
+    } catch (err) {
+      console.error('No se pudo recuperar el entrenamiento en curso', err);
+    }
+  }
 
   visibleActiveWorkout():
     Workout | null {

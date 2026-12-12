@@ -103,7 +103,8 @@ export class Home implements OnInit {
     this.hasActiveWorkout.set(
       this.history.workouts().some(workout =>
         workout.status === 'in_progress' &&
-        (!this.activeRoutineId || !workout.routineId || workout.routineId === this.activeRoutineId))
+        (!this.activeRoutineId || !workout.routineId || workout.routineId === this.activeRoutineId ||
+          Date.now() - Date.parse(workout.startedAt ?? '') < 12 * 60 * 60 * 1000))
     );
   }
 

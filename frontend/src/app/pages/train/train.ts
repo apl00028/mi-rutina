@@ -9,6 +9,7 @@ import { Component, OnDestroy, OnInit, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { ExerciseHelp } from '../../components/exercise-help';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import {
   LucideCheck,
@@ -247,7 +248,8 @@ type AutosaveStatus =
     CommonModule,
     LucideCheck,
     LucideCircle,
-    LucideTrash2
+    LucideTrash2,
+    ExerciseHelp
   ],
   templateUrl: './train.html',
   styleUrl: './train.scss'

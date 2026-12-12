@@ -2204,3 +2204,19 @@ button:disabled {
     justify-content: flex-start;
   }
 }
+
+// Deja sitio al botón «?» junto a cada ejercicio.
+.exercise-header:has(.help-button) {
+  display: flex;
+  align-items: center;
+
+  .exercise-toggle { flex: 1; min-width: 0; }
+}
+
+.session-exercise:has(.help-button) {
+  align-items: center;
+  gap: 10px;
+
+  > div { flex: 1; min-width: 0; }
+  .help-button { margin-right: 0; }
+}

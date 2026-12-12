@@ -169,6 +169,7 @@
                     series
                   </span>
                 </button>
+                <app-exercise-help [exerciseId]="exercise.exerciseId" [name]="exercise.name" />
               </header>
 
               @if (
@@ -1593,6 +1594,8 @@
                       {{ exercise.sets }}
                       series
                     </span>
+
+                    <app-exercise-help [exerciseId]="exercise.exerciseId" [name]="exercise.name" />
                   </div>
                 }
               </div>

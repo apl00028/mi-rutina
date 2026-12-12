@@ -23,7 +23,7 @@ jobs:
           name: web
           path: frontend/dist/frontend/browser
           retention-days: 3
-      - run: npx ng test --watch=false --isolate
+      - run: npx ng test --watch=false --runner-config vitest-ci.config.mjs
   servidor:
     runs-on: ubuntu-latest
     defaults:

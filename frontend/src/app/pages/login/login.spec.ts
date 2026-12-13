@@ -1227,7 +1227,7 @@ describe(
 
 
     it(
-      'offers athlete and trainer roles on account creation',
+      'asks for a trainer code instead of offering roles on account creation',
       async () => {
         const fixture = TestBed.createComponent(Login);
         const component = fixture.componentInstance;
@@ -1236,14 +1236,10 @@ describe(
         fixture.detectChanges();
 
         expect(
-          fixture.nativeElement.querySelectorAll(
-            '.access-role-toggle button'
-          ).length
-        ).toBe(2);
-
-        component.selectAccessRole('trainer');
-        expect(component.requestedAccessRole())
-          .toBe('trainer');
+          fixture.nativeElement.querySelector('.access-role-toggle')
+        ).toBeNull();
+        expect(fixture.nativeElement.textContent)
+          .toContain('código de tu entrenador');
       }
     );
 

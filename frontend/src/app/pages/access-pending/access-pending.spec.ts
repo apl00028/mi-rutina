@@ -39,6 +39,7 @@ import {
 describe('AccessPending', () => {
   const resolveAccess = vi.fn();
   const navigateByUrl = vi.fn();
+  const redeemAccessCode = vi.fn();
 
   const me = (
     patch: Partial<AptusMe>
@@ -65,6 +66,7 @@ describe('AccessPending', () => {
           provide: AuthService,
           useValue: {
             resolveAccess,
+            redeemAccessCode,
             user: signal(null),
             signOut: vi.fn()
           }
@@ -144,5 +146,32 @@ describe('AccessPending', () => {
     expect(navigateByUrl).not.toHaveBeenCalled();
     expect(fixture.componentInstance.error())
       .toBe('unavailable');
+  });
+
+  it('lets a new account in with a trainer code', async () => {
+    resolveAccess.mockResolvedValueOnce(me({ access_status: 'unregistered' }));
+    redeemAccessCode.mockResolvedValue(undefined);
+
+    const fixture = TestBed.createComponent(AccessPending);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Escribe tu código');
+
+    fixture.componentInstance.code.set(' abcde-fghjk ');
+    await fixture.componentInstance.redeem(new Event('submit'));
+
+    expect(redeemAccessCode).toHaveBeenCalledWith('abcde-fghjk');
+    expect(navigateByUrl).toHaveBeenCalledWith('/');
+  });
+
+  it('explains a code that is not valid', async () => {
+    redeemAccessCode.mockRejectedValue({ message: 'invalid_code' });
+
+    const fixture = TestBed.createComponent(AccessPending);
+    fixture.componentInstance.code.set('XXXXX-XXXXX');
+    await fixture.componentInstance.redeem(new Event('submit'));
+
+    expect(fixture.componentInstance.error()).toContain('no vale');
   });
 });

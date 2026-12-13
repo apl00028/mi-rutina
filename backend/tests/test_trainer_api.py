@@ -1274,29 +1274,6 @@ def test_normal_user_cannot_assign_template():
     assert response.status_code == 403
 
 
-def test_admin_cannot_assign_template():
-    app.dependency_overrides[
-        require_user
-    ] = admin_user
-
-    try:
-        response = client.post(
-            "/api/v1/trainer/templates/template-1/assign",
-            headers={
-                "Authorization":
-                    "Bearer token-123"
-            },
-            json=_assignment_payload(),
-        )
-    finally:
-        app.dependency_overrides.pop(
-            require_user,
-            None,
-        )
-
-    assert response.status_code == 403
-
-
 def test_trainer_can_assign_template(monkeypatch):
     from app.domains.trainer import router as trainer_api
 

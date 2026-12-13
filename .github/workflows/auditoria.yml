@@ -1,0 +1,14 @@
+name: Auditoria temporal
+on:
+  push:
+    branches: [auditoria]
+permissions:
+  contents: read
+jobs:
+  deps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd frontend && npm audit --omit=dev || true
+      - run: cd frontend && npm audit | tail -40 || true
+      - run: pip install pip-audit && pip-audit -r backend/requirements.txt || true

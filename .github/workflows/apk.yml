@@ -1,0 +1,32 @@
+name: App Android de prueba
+on:
+  push:
+    branches: [apk]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - run: npx ng build
+      - run: npx cap sync android
+      - run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+        working-directory: frontend/android
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk Aptus.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Aptus-android
+          path: frontend/Aptus.apk
+          retention-days: 30

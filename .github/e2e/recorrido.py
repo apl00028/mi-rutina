@@ -93,6 +93,7 @@ def recorrido(p, sencillo, previo=None):
 
     def pinta(n):
         foto(n)
+        print('CAJAS:', page.evaluate("(()=>{let e=document.querySelector('.screen'),r=[];while(e){const c=getComputedStyle(e);r.push([e.tagName+'.'+e.className,Math.round(e.getBoundingClientRect().height),c.paddingTop,c.paddingBottom,c.marginBottom,c.minHeight]);e=e.parentElement}return r})()"))
         print('FUERA DE PANTALLA:', page.evaluate("[...document.querySelectorAll('.screen button,.easy-nav a')].filter(e=>e.getBoundingClientRect().bottom>innerHeight+1).map(e=>e.innerText.trim())"))
         print('IMG:', page.evaluate("[...document.querySelectorAll('.screen img')].map(i=>[i.getAttribute('src'),i.naturalWidth])"))
     try:

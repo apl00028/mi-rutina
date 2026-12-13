@@ -22,15 +22,15 @@ jobs:
           npm install @capacitor/core@^8.5.1 @capacitor/android@^8.5.1
           npm install -D @capacitor/cli@^8.5.1
           npm install https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
-          npm update @angular/common @angular/compiler @angular/core @angular/forms @angular/platform-browser @angular/router @angular/build @angular/cli @angular/compiler-cli
+          npm audit fix --omit=dev
           echo AUDIT-WEB; npm audit --omit=dev || true
       - name: Servidor
         working-directory: backend
         run: |
-          sed -i 's/^fastapi==.*/fastapi/; s/^python-dotenv==.*/python-dotenv==1.2.2\nstarlette>=1.3.1,<2/; s/^pytest==.*/pytest==9.0.3/' requirements.txt
+          sed -i 's/^fastapi==.*/fastapi>=0.133,<0.137/; s/^python-dotenv==.*/python-dotenv==1.2.2\nstarlette>=1.3.1,<2/; s/^pytest==.*/pytest==9.0.3/' requirements.txt
           pip install -r requirements.txt
           v=$(pip show fastapi | sed -n 's/^Version: //p')
-          sed -i "s/^fastapi$/fastapi==$v/" requirements.txt
+          sed -i "s/^fastapi>=.*/fastapi==$v/" requirements.txt
           echo VERSIONES; pip freeze | grep -iE "^(fastapi|starlette)="
           pytest -q
           pip install pip-audit

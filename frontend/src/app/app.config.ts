@@ -12,6 +12,7 @@ import {
 
 import { routes } from './app.routes';
 import { AptusErrorHandler } from './core/aptus-error-handler';
+import { apiCacheInterceptor } from './core/api-cache.interceptor';
 import { errorReportingInterceptor } from './core/error-reporting.interceptor';
 
 import localeEs from '@angular/common/locales/es';
@@ -31,7 +32,8 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(
       withInterceptors([
-        errorReportingInterceptor
+        errorReportingInterceptor,
+        apiCacheInterceptor
       ])
     ),
     {

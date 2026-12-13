@@ -18,6 +18,25 @@ import {
   App
 } from './app/app';
 
+import {
+  environment
+} from './environments/environment';
+
+
+// Despierta el servidor nada más abrir la app, o al volver a ella.
+let lastWake = 0;
+
+function wakeServer(): void {
+  if (!environment.production || Date.now() - lastWake < 5 * 60 * 1000) return;
+  lastWake = Date.now();
+  void fetch(environment.apiUrl.replace(/\/api\/v1$/, '/health')).catch(() => {});
+}
+
+wakeServer();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') wakeServer();
+});
+
 
 if (
   Capacitor.isNativePlatform()

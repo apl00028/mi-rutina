@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
+import { clearApiCache } from './api-cache.interceptor';
 import {
   HttpClient,
   HttpErrorResponse,
@@ -1398,6 +1399,8 @@ export class AuthService {
       error
     } =
       await this.client.auth.signOut();
+
+    clearApiCache();
 
     if (error) {
       throw error;

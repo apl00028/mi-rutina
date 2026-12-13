@@ -19,8 +19,8 @@ jobs:
         working-directory: frontend
         run: |
           npm ci
-          npm install @capacitor/core@^8.5.1 @capacitor/android@^8.5.1
-          npm install -D @capacitor/cli@^8.5.1
+          npm install @capacitor/core@~8.5.1 @capacitor/android@~8.5.1
+          npm install -D @capacitor/cli@~8.5.1
           npm install https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
           node -e "const f=require('fs'),l=JSON.parse(f.readFileSync('package-lock.json'));for(const k in l.packages)if(k.startsWith('node_modules/@angular/'))delete l.packages[k];f.writeFileSync('package-lock.json',JSON.stringify(l,null,2))"
           rm -rf node_modules

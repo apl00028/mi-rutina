@@ -14,6 +14,7 @@ from app.domains.coach.service import (
 from app.api.v1.router import router as api_v1_router
 from app.core.security_headers import apply_security_headers
 from app.core.observability import observe_request
+from app.core.body_limit import BodyLimitMiddleware
 from app.core.http_client import (
     close_supabase_http_client,
 )
@@ -34,11 +35,18 @@ async def lifespan(_app: FastAPI):
         await close_supabase_http_client()
 
 
+# Render define RENDER=true: en producción no se publica la documentación.
+PUBLIC_DOCS = not os.getenv("RENDER")
+
 app = FastAPI(
     title="Aptus API",
     version="4.0.0",
     lifespan=lifespan,
+    docs_url="/docs" if PUBLIC_DOCS else None,
+    redoc_url="/redoc" if PUBLIC_DOCS else None,
+    openapi_url="/openapi.json" if PUBLIC_DOCS else None,
 )
+app.add_middleware(BodyLimitMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,

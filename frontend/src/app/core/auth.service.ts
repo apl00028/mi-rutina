@@ -629,50 +629,11 @@ export class AuthService {
         recoverySession =
           data.session ?? null;
       } else {
-        const hash =
-          new URLSearchParams(
-            parsed.hash.replace(
-              /^#/,
-              ''
-            )
-          );
-
-        const accessToken =
-          hash.get(
-            'access_token'
-          );
-
-        const refreshToken =
-          hash.get(
-            'refresh_token'
-          );
-
-        if (
-          !accessToken ||
-          !refreshToken
-        ) {
-          throw new Error(
-            'No se recibieron credenciales de autenticación.'
-          );
-        }
-
-        const {
-          data,
-          error
-        } =
-          await this.client.auth.setSession({
-            access_token:
-              accessToken,
-            refresh_token:
-              refreshToken
-          });
-
-        if (error) {
-          throw error;
-        }
-
-        recoverySession =
-          data.session ?? null;
+        // Solo se admite el código PKCE. Aceptar tokens sueltos en el enlace
+        // permitiría que un enlace ajeno iniciara sesión en otra cuenta.
+        throw new Error(
+          'No se recibieron credenciales de autenticación.'
+        );
       }
 
       if (isRecovery) {
@@ -1434,6 +1395,8 @@ export class AuthService {
       // Local auth state is still cleared below.
     }
 
+    clearApiCache();
+
     this.session.set(null);
     this.user.set(null);
     this.me.set(null);
@@ -1534,6 +1497,8 @@ export class AuthService {
     } catch {
       // La cuenta ya ha sido eliminada en Supabase Auth.
     }
+
+    clearApiCache();
 
     this.session.set(null);
     this.user.set(null);

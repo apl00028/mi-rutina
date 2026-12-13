@@ -12,6 +12,8 @@ from jwt import InvalidTokenError
 
 
 JWKS_CACHE_SECONDS = 3600.0
+# Un token con un "kid" inventado no puede forzar descargas sin parar.
+JWKS_MIN_REFRESH_SECONDS = 30.0
 
 _jwks_cache: dict[str, dict[str, Any]] = {}
 _jwks_cache_url: str | None = None
@@ -79,6 +81,14 @@ async def _load_jwks(
     global _jwks_cache_at
 
     now = time.monotonic()
+
+    if (
+        force_refresh
+        and _jwks_cache
+        and _jwks_cache_url == supabase_url
+        and now - _jwks_cache_at < JWKS_MIN_REFRESH_SECONDS
+    ):
+        return _jwks_cache
 
     if (
         not force_refresh

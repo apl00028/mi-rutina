@@ -4,7 +4,7 @@ from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from openai import OpenAI
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from app.core.auth import AuthenticatedUser, require_user
 from app.core.rate_limit import ai_daily_rate_limiter, coach_rate_limiter
@@ -28,13 +28,26 @@ class ChatMessage(BaseModel):
     content: str
 
 
-class CoachChatRequest(BaseModel):
+MAX_COACH_CHARS = 300_000
+
+
+class _CoachInput(BaseModel):
+    """Limita lo que se puede enviar al modelo (coste de la clave)."""
+
+    @model_validator(mode="after")
+    def check_size(self):
+        if len(json.dumps(self.model_dump(), ensure_ascii=False)) > MAX_COACH_CHARS:
+            raise ValueError("La petición es demasiado grande.")
+        return self
+
+
+class CoachChatRequest(_CoachInput):
     message: str = Field(min_length=1, max_length=4000)
     history: list[dict[str, Any]] = Field(default_factory=list)
     context: dict[str, Any] = Field(default_factory=dict)
 
 
-class CoachReviewRequest(BaseModel):
+class CoachReviewRequest(_CoachInput):
     version: str
     generatedAt: str
     settings: dict[str, Any]
@@ -45,7 +58,7 @@ class CoachReviewRequest(BaseModel):
     activeBlock: dict[str, Any] | None = None
 
 
-class WorkoutAnalysisRequest(BaseModel):
+class WorkoutAnalysisRequest(_CoachInput):
     workout_analysis: dict[str, Any]
 
 

@@ -1,0 +1,43 @@
+<h1>Mis días</h1>
+<p>Esta semana: <strong>{{ daysThisWeek() }} {{ daysThisWeek() === 1 ? 'día' : 'días' }}</strong></p>
+
+<div class="month">
+  <button type="button" aria-label="Mes anterior" (click)="move(-1)">‹</button>
+  <h2>{{ monthLabel() }}</h2>
+  <button type="button" aria-label="Mes siguiente" [disabled]="month() >= todayKey.slice(0, 7)" (click)="move(1)">›</button>
+</div>
+
+<div class="grid">
+  @for (name of weekdays; track name) { <span class="weekday" aria-hidden="true">{{ name }}</span> }
+  @for (cell of cells(); track cell.key) {
+    @if (cell.day) {
+      <button type="button" class="day" [class.done]="cell.color" [class.today]="cell.key === todayKey"
+        [class.selected]="cell.key === selected()" [style.background]="cell.color" [attr.aria-label]="cell.label"
+        [attr.aria-pressed]="cell.key === selected()" (click)="selected.set(cell.key)">{{ cell.day }}</button>
+    } @else {
+      <span></span>
+    }
+  }
+</div>
+
+@if (legend().length) {
+  <ul class="legend">
+    @for (item of legend(); track item.name) { <li><span [style.background]="item.color"></span>{{ item.name }}</li> }
+  </ul>
+}
+
+@if (history.loading()) {
+  <p role="status">Cargando…</p>
+} @else {
+  @if (selected()) {
+    @for (item of dayItems(); track item.id) {
+      <div class="row" [style.border-left-color]="item.color"><strong>{{ item.title }}</strong><span>{{ item.kind }} · {{ selectedLabel() }}</span></div>
+    } @empty {
+      <p>{{ selected() === todayKey ? 'Hoy todavía no has entrenado.' : 'Ese día no entrenaste.' }}</p>
+    }
+  }
+  @if (history.errors().length) {
+    <p class="error" role="alert">No se ha podido cargar todo.</p>
+    <button type="button" class="retry" (click)="history.load(true)">Reintentar</button>
+  }
+}

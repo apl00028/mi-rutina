@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { ExerciseHelp } from '../../components/exercise-help';
 import { EXERCISES_WITH_PHOTOS } from '../../components/exercise-help-ids';
+import { EasyCalendar } from './easy-calendar';
 import type { Train } from './train';
 
 type Exercise = NonNullable<ReturnType<Train['activeSession']>>['exercises'][number];
@@ -12,7 +13,7 @@ type Session = NonNullable<ReturnType<Train['activeSession']>>;
 @Component({
   selector: 'app-easy-workout',
   standalone: true,
-  imports: [ExerciseHelp],
+  imports: [ExerciseHelp, EasyCalendar],
   templateUrl: './easy-workout.html',
   styleUrl: './easy-workout.scss'
 })
@@ -53,24 +54,6 @@ export class EasyWorkout implements OnDestroy {
     const index = sessions.findIndex(session => session.sessionId === last?.workout.sessionId);
     return sessions[(index + 1) % (sessions.length || 1)] ?? null;
   });
-
-  readonly days = computed(() => this.finished().slice(0, 15).map(({ workout, time }) => ({
-    id: workout.workoutId,
-    name: this.sessionName(workout.sessionId),
-    date: new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }).format(time)
-  })));
-
-  readonly thisWeek = computed(() => {
-    const monday = new Date();
-    monday.setHours(0, 0, 0, 0);
-    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
-    return this.finished().filter(item => item.time >= monday.getTime()).length;
-  });
-
-  private sessionName(sessionId: string): string {
-    const session = this.t().routine()?.sessions.find(item => item.sessionId === sessionId);
-    return session?.label || session?.name || 'Entrenamiento';
-  }
 
   /** Ejercicio y serie que tocan ahora. */
   readonly step = computed(() => {

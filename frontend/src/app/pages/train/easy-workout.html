@@ -103,13 +103,7 @@
   </section>
 } @else if (daysView()) {
   <section class="screen">
-    <h1>Mis días</h1>
-    <div class="card"><span>Esta semana</span><strong>{{ thisWeek() }} {{ thisWeek() === 1 ? 'día' : 'días' }}</strong></div>
-    @for (day of days(); track day.id) {
-      <div class="row"><strong>{{ day.name }}</strong><span>{{ day.date }}</span></div>
-    } @empty {
-      <p>Todavía no has terminado ningún entrenamiento.</p>
-    }
+    <app-easy-calendar />
   </section>
 } @else if (picking()) {
   <section class="screen">

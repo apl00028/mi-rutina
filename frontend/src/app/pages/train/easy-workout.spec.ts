@@ -57,6 +57,14 @@ describe('EasyWorkout', () => {
     expect(train.updateSet).toHaveBeenCalledWith('leg-press', 0, 'reps', '10');
   });
 
+  it('apunta el peso tecleado, con coma', () => {
+    const { easy, train } = create();
+    const input = { value: ' 22,5 ' } as HTMLInputElement;
+    easy.type('weight', input);
+    expect(train.updateSet).toHaveBeenCalledWith('leg-press', 0, 'weight', '22.5');
+    expect(input.value).toBe('22.5');
+  });
+
   it('sube el peso de 2,5 en 2,5', () => {
     const { easy, train } = create();
     easy.change('weight', 2.5);

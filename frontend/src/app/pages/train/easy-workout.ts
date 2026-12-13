@@ -4,6 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ExerciseHelp } from '../../components/exercise-help';
 import { EXERCISES_WITH_PHOTOS } from '../../components/exercise-help-ids';
 import { EasyCalendar } from './easy-calendar';
+import { SendNote } from '../../features/notes/send-note';
 import type { Train } from './train';
 
 type Exercise = NonNullable<ReturnType<Train['activeSession']>>['exercises'][number];
@@ -13,7 +14,7 @@ type Session = NonNullable<ReturnType<Train['activeSession']>>;
 @Component({
   selector: 'app-easy-workout',
   standalone: true,
-  imports: [ExerciseHelp, EasyCalendar],
+  imports: [ExerciseHelp, EasyCalendar, SendNote],
   templateUrl: './easy-workout.html',
   styleUrl: './easy-workout.scss'
 })
@@ -104,6 +105,15 @@ export class EasyWorkout implements OnDestroy {
     if (!step) return;
     const next = Math.max(0, (this.value(field) ?? 0) + delta);
     this.t().updateSet(step.exercise.exerciseId, step.setIndex, field, String(next));
+  }
+
+  /** Lo tecleado; admite la coma decimal. Si no es un número, se queda como estaba. */
+  type(field: 'weight' | 'reps' | 'durationSeconds', input: HTMLInputElement): void {
+    const step = this.step();
+    if (!step) return;
+    const text = input.value.trim().replace(',', '.');
+    if (text !== '') this.t().updateSet(step.exercise.exerciseId, step.setIndex, field, text);
+    input.value = String(this.value(field) ?? '');
   }
 
   async done(): Promise<void> {

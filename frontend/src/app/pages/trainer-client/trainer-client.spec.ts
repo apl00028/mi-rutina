@@ -30,7 +30,10 @@ describe('Trainer client experience', () => {
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
   });
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.match((request) => request.url.endsWith('/notes'));
+    http.verify();
+  });
   async function settle() {
     for (let i = 0; i < 12; i++) await Promise.resolve();
     fixture.detectChanges();

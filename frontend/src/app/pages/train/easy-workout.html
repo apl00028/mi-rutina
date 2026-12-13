@@ -58,7 +58,7 @@
         } @else {
           <div class="stepper">
             <button type="button" aria-label="Menos tiempo" (click)="change('durationSeconds', -5)">−</button>
-            <div><strong>{{ value('durationSeconds') ?? 0 }} s</strong><span>tiempo</span></div>
+            <label><input #time type="text" inputmode="numeric" autocomplete="off" [value]="value('durationSeconds') ?? ''" (focus)="time.select()" (change)="type('durationSeconds', time)" /><span>segundos</span></label>
             <button type="button" aria-label="Más tiempo" (click)="change('durationSeconds', 5)">+</button>
           </div>
           <button type="button" class="big" (click)="train.startTimedSet(exercise.exerciseId, current.setIndex, true)">Contar el tiempo</button>
@@ -67,14 +67,14 @@
         @if (train.supportsWeight(exercise)) {
           <div class="stepper">
             <button type="button" aria-label="Menos peso" (click)="change('weight', -2.5)">−</button>
-            <div><strong>{{ value('weight') ?? '—' }} kg</strong><span>peso</span></div>
+            <label><input #weight type="text" inputmode="decimal" autocomplete="off" placeholder="—" [value]="value('weight') ?? ''" (focus)="weight.select()" (change)="type('weight', weight)" /><span>kg</span></label>
             <button type="button" aria-label="Más peso" (click)="change('weight', 2.5)">+</button>
           </div>
         }
         @if (train.supportsReps(exercise)) {
           <div class="stepper">
             <button type="button" aria-label="Menos repeticiones" (click)="change('reps', -1)">−</button>
-            <div><strong>{{ value('reps') ?? '—' }}</strong><span>repeticiones</span></div>
+            <label><input #reps type="text" inputmode="numeric" autocomplete="off" placeholder="—" [value]="value('reps') ?? ''" (focus)="reps.select()" (change)="type('reps', reps)" /><span>repeticiones</span></label>
             <button type="button" aria-label="Más repeticiones" (click)="change('reps', 1)">+</button>
           </div>
         }
@@ -99,6 +99,7 @@
       <h1>Muy bien</h1>
       <p>Entrenamiento terminado y guardado.</p>
     </div>
+    <app-send-note />
     <button type="button" class="big main" (click)="ended.set(false); train.closeWorkoutFinishSummary()">Volver al inicio</button>
   </section>
 } @else if (daysView()) {
@@ -144,5 +145,6 @@
       <button type="button" class="big" (click)="train.refreshPage()">Reintentar</button>
     }
     @if (train.workoutError()) { <p class="error" role="alert">{{ train.workoutError() }}</p> }
+    <app-send-note />
   </section>
 }

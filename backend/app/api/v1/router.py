@@ -23,6 +23,7 @@ from app.domains.telemetry.router import (
 from app.domains.swimming.router import router as swimming_router
 from app.domains.running.router import router as running_router
 from app.domains.trainer.router import router as trainer_router
+from app.domains.notes.router import router as notes_router
 from app.domains.connections.router import router as connections_router
 from app.domains.integrations.router import router as integrations_router
 from app.domains.goals.router import router as goals_router
@@ -96,3 +97,4 @@ router.include_router(
 )
 
 router.include_router(training_export_router)
+router.include_router(notes_router)

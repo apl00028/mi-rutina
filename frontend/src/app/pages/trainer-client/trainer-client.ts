@@ -29,13 +29,15 @@ import {
   TrainerSwimmingSessionDetail,
   TrainerService,
 } from '../../core/trainer.service';
+import { AthleteNotes } from '../../features/notes/athlete-notes';
 
 type StrengthMetricColumn = 'reps' | 'weight' | 'duration' | 'effort';
+
 
 @Component({
   selector: 'app-trainer-client',
   standalone: true,
-  imports: [CommonModule, RouterLink, ActivityCalendar],
+  imports: [CommonModule, RouterLink, ActivityCalendar, AthleteNotes],
   templateUrl: './trainer-client.html',
   styleUrl: './trainer-client.scss',
 })

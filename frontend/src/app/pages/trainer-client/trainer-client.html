@@ -36,6 +36,7 @@
         }
       </div>
     }
+    <app-athlete-notes [athleteId]="athlete.athlete_id" />
     <section class="performance-section">
       <h2>{{ currentPerformanceEvent() ? 'Detalle de sesión' : 'Rendimiento' }}</h2>
       @if (!currentPerformanceEvent()) {

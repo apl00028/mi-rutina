@@ -79,8 +79,6 @@ describe('Home V2', () => {
       ? workouts.flush({}, { status: 503, statusText: 'Unavailable' })
       : workouts.flush(options.workouts ?? []);
     http.expectOne(`${api}/routines`).flush([]);
-    http.expectOne(`${api}/running/sessions`).flush([]);
-    http.expectOne(`${api}/swimming/sessions`).flush([]);
     if (goal && !options.goalError) {
       await settle();
       http.expectOne(`${api}/goals/goal-1/metric-states`).flush(states);

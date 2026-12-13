@@ -87,7 +87,7 @@ export class GoalDefinition {
   readonly deferCreate = input(false);
   readonly created = output<Goal>();
   readonly requested = output<GoalCreateInput>();
-  readonly goalOptions = ONBOARDING_GOALS;
+  readonly goalOptions = ONBOARDING_GOALS.filter(option => option.category !== 'endurance');
   readonly editing = signal(false);
   readonly selectedGoal = signal<OnboardingGoalOption | null>(null);
   readonly selectedVariant = signal<GoalVariant | null>(null);

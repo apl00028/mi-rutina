@@ -97,51 +97,9 @@ export const routes: Routes = [
       accessGuard
     ]
   },
-  {
-    path: 'entrenar/natacion',
-    loadComponent: () =>
-      import(
-        './pages/endurance/endurance'
-      ).then(
-        module => module.Endurance
-      ),
-    data: {
-      discipline: 'swimming'
-    },
-    canActivate: [
-      accessGuard
-    ]
-  },
-  {
-    path: 'entrenar/bicicleta',
-    loadComponent: () =>
-      import(
-        './pages/endurance/endurance'
-      ).then(
-        module => module.Endurance
-      ),
-    data: {
-      discipline: 'cycling'
-    },
-    canActivate: [
-      accessGuard
-    ]
-  },
-  {
-    path: 'entrenar/correr',
-    loadComponent: () =>
-      import(
-        './pages/endurance/endurance'
-      ).then(
-        module => module.Endurance
-      ),
-    data: {
-      discipline: 'running'
-    },
-    canActivate: [
-      accessGuard
-    ]
-  },
+  { path: 'entrenar/natacion', redirectTo: 'entrenar', pathMatch: 'full' },
+  { path: 'entrenar/bicicleta', redirectTo: 'entrenar', pathMatch: 'full' },
+  { path: 'entrenar/correr', redirectTo: 'entrenar', pathMatch: 'full' },
 
   {
     path: 'entrenar/rutina',

@@ -2,18 +2,15 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from './auth.service';
-import { RunningService } from './running.service';
 import { WorkoutOutboxService } from './workout-outbox.service';
 import { environment } from '../../environments/environment';
-import { ActivityDetail, ActivityRoutine, ActivityWorkout, runningActivities, swimmingActivities, workoutActivities } from '../features/training/domain/activity-history';
-import type { SwimmingFitImportResponse } from '../features/swimming/domain/swimming-fit-session';
+import { ActivityDetail, ActivityRoutine, ActivityWorkout, workoutActivities } from '../features/training/domain/activity-history';
 
 // Scoped to Home: the available history covers every month and is reused until refresh or leaving the page.
 @Injectable()
 export class ActivityHistoryService {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
-  private readonly running = inject(RunningService);
   private readonly outbox = inject(WorkoutOutboxService);
   readonly loading = signal(false);
   readonly errors = signal<string[]>([]);
@@ -38,23 +35,19 @@ export class ActivityHistoryService {
       const results = await Promise.allSettled([
         firstValueFrom(this.http.get<ActivityWorkout[]>(`${environment.apiUrl}/workouts`, { headers })),
         firstValueFrom(this.http.get<ActivityRoutine[]>(`${environment.apiUrl}/routines`, { headers })),
-        this.running.listSessions(),
-        firstValueFrom(this.http.get<SwimmingFitImportResponse[]>(`${environment.apiUrl}/swimming/sessions`, { headers })),
       ]);
-      const [workouts, routines, running, swimming] = results;
+      const [workouts, routines] = results;
       const merged = new Map<string, ActivityWorkout>(
         (workouts.status === 'fulfilled' ? workouts.value : []).map(row => [row.workoutId, row]),
       );
       // Local finalization wins over a stale in_progress response, just as in Train.
       for (const snapshot of this.outbox.reconciledSnapshots<ActivityWorkout>()) merged.set(snapshot.workoutId, snapshot);
       this.workouts.set([...merged.values()]);
-      const sources = ['entrenamientos', 'nombres y disciplinas de las rutinas', 'carrera', 'natación'];
+      const sources = ['entrenamientos', 'nombres y disciplinas de las rutinas'];
       this.errors.set(results.flatMap((result, index) => result.status === 'rejected' ? [`No se pudo cargar ${sources[index]}.`] : []));
-      this.activities.set([
-        ...workoutActivities(this.workouts(), routines.status === 'fulfilled' ? routines.value : []),
-        ...(running.status === 'fulfilled' ? runningActivities(running.value) : []),
-        ...(swimming.status === 'fulfilled' ? swimmingActivities(swimming.value) : []),
-      ].sort((a, b) => Date.parse(b.event_at ?? '') - Date.parse(a.event_at ?? '')));
+      this.activities.set(workoutActivities(this.workouts(), routines.status === 'fulfilled' ? routines.value : [])
+        .filter(activity => activity.discipline === 'strength' || activity.discipline === 'unknown')
+        .sort((a, b) => Date.parse(b.event_at ?? '') - Date.parse(a.event_at ?? '')));
       this.loaded = true;
     } catch (error) {
       this.errors.set([error instanceof Error ? error.message : 'No se pudieron cargar las actividades.']);

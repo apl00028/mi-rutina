@@ -137,7 +137,7 @@ describe('Trainer client experience', () => {
     await start();
     await day(1);
     expect(text()).toContain('No hay sesiones disponibles para este día.');
-    expect(text()).toContain('hasta 25 por modalidad');
+    expect(text()).toContain('hasta 25');
     expect(
       fixture.nativeElement.querySelector('.calendar-day.selected').getAttribute('aria-pressed'),
     ).toBe('true');

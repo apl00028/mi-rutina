@@ -68,7 +68,7 @@ interface OptionalMetricInput {
   styleUrl: './onboarding.scss'
 })
 export class Onboarding implements OnInit {
-  readonly goalOptions = ONBOARDING_GOALS;
+  readonly goalOptions = ONBOARDING_GOALS.filter(option => option.category !== 'endurance');
   readonly metricOptions = ONBOARDING_METRICS;
 
   currentStep = signal(1);

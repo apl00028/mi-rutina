@@ -43,9 +43,6 @@
           ><span>Plantillas</span>
         </article>
       </div>
-      <p class="muted summary-note">
-        Sesiones registradas en Aptus; no incluye natación importada.
-      </p>
       @if (summarySessionsDescription(); as description) {
         <p class="muted">{{ description }}</p>
       }
@@ -127,7 +124,6 @@
             </a>
           }
         </div>
-        <p class="muted">El resumen de sesiones no incluye natación importada.</p>
       }
     </section>
   }
@@ -164,13 +160,10 @@
               <button class="secondary-button" type="button" (click)="templateAction.set('import')">Importar rutina</button>
             </div>
           } @else if (action === 'create' || action === 'import') {
-            <p>Elige la disciplina</p>
+            <p>Rutina de gimnasio</p>
             <div class="template-actions">
-              <button class="secondary-button" type="button" (click)="startTemplate('strength')">{{ action === 'import' ? 'Fuerza · Excel' : 'Fuerza' }}</button>
-              @if (action === 'create') { <button class="secondary-button" type="button" (click)="startTemplate('swimming')">Natación</button> }
-              <button class="secondary-button" type="button" (click)="startTemplate('running')">{{ action === 'import' ? 'Carrera · JSON' : 'Carrera' }}</button>
+              <button class="secondary-button" type="button" (click)="startTemplate('strength')">{{ action === 'import' ? 'Importar Excel' : 'Empezar' }}</button>
             </div>
-            <p class="muted">{{ action === 'import' ? 'Usa el Excel de rutinas de Aptus o el JSON de carrera de Health OS. No hay un importador de rutinas de natación o bici.' : 'El editor de bici todavía no está disponible.' }}</p>
           } @else if (actionTemplate(); as target) {
             @if (action === 'delete') {
               <h3>¿Eliminar «{{ target.name }}»?</h3>
@@ -312,24 +305,6 @@
             <button type="button" class="primary-button" (click)="newTemplate()">+ Nueva plantilla</button>
             <button type="button" class="secondary-button" (click)="loadTemplates()">Actualizar</button>
           </div>
-        </div>
-        <div class="discipline-filters" role="group" aria-label="Filtrar plantillas por modalidad">
-          @for (discipline of disciplineFilters; track discipline) {
-            <button
-              type="button"
-              [class.active]="disciplineFilter() === discipline"
-              [attr.aria-pressed]="disciplineFilter() === discipline"
-              (click)="disciplineFilter.set(discipline)"
-            >
-              {{
-                discipline === 'all'
-                  ? 'Todas'
-                  : discipline === 'cycling'
-                    ? 'Bici'
-                    : disciplineLabel(discipline)
-              }}
-            </button>
-          }
         </div>
         <div class="template-list">
           @for (template of filteredTemplates(); track template.id) {

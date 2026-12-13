@@ -118,7 +118,6 @@ describe('Trainer experience', () => {
     await start();
     expect(text()).toContain('Panel de entrenador');
     expect(fixture.nativeElement.querySelectorAll('.summary-card')).toHaveLength(3);
-    expect(text()).toContain('no incluye natación importada');
     expect(fixture.nativeElement.querySelectorAll('.activity-row')).toHaveLength(1);
     expect(
       fixture.nativeElement.querySelector(
@@ -182,32 +181,8 @@ describe('Trainer experience', () => {
     expect(text()).toContain('No hay clientes activos');
     expect(fixture.nativeElement.querySelector('.primary-button').disabled).toBe(true);
   });
-  it('filters templates by each modality with chips', async () => {
-    const base = templateWithRoutineData();
-    await start('?view=templates', [
-      base,
-      ...(['swimming', 'running', 'cycling'] as const).map((d) => ({
-        ...base,
-        id: d,
-        name: `Plan ${d}`,
-        discipline: d,
-      })),
-    ]);
-    expect(fixture.nativeElement.querySelectorAll('.discipline-filters button')).toHaveLength(5);
-    await click('Natación');
-    expect(fixture.nativeElement.querySelectorAll('.template-card')).toHaveLength(1);
-    expect(text()).toContain('Plan swimming');
-    await click('Bici');
-    expect(text()).toContain('Plan cycling');
-    expect(text()).not.toContain('Base fuerza');
-    await click('Todas');
-    expect(fixture.nativeElement.querySelectorAll('.template-card')).toHaveLength(4);
-    expect(fixture.nativeElement.querySelector('select')).toBeNull();
-    expect(text()).not.toContain('Asignada a');
-  });
   it('opens a readable detail and returns to the filtered library', async () => {
     await start('?view=templates');
-    await click('Fuerza');
     await click('Base fuerza');
     expect(text()).toContain('Press de banca');
     expect(text()).toContain('Descanso 120 s');
@@ -382,21 +357,21 @@ describe('Trainer experience', () => {
     return template;
   }
 
-  it('offers creation and the existing supported import formats without a cycling editor', async () => {
+  it('offers creation and Excel import for gym routines only', async () => {
     await start('?view=templates');
     await click('+ Nueva plantilla');
     expect(text()).toContain('Crear desde cero');
     await click('Importar rutina');
-    expect(text()).toContain('Fuerza · Excel');
-    expect(text()).toContain('Carrera · JSON');
-    expect(text()).toContain('No hay un importador de rutinas de natación o bici');
+    expect(text()).toContain('Importar Excel');
+    expect(text()).not.toContain('Carrera');
+    expect(text()).not.toContain('Natación');
   });
 
   it('creates a named template with an internal ID and stays in the reusable library', async () => {
     await start('?view=templates');
     await click('+ Nueva plantilla');
     await click('Crear desde cero');
-    await click('Fuerza');
+    await click('Empezar');
     const context = fixture.componentInstance.editorContext()!;
     expect(context.mode).toBe('create');
     expect(context.routine.discipline).toBe('strength');

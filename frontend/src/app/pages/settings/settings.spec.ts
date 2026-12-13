@@ -572,57 +572,6 @@ describe('Settings pages', () => {
   });
 
 
-  it('offers Garmin swimming when only its required permissions are granted', () => {
-    const fixture =
-      TestBed.createComponent(
-        SettingsData
-      );
-
-    fixture.detectChanges();
-
-    fixture.componentInstance
-      .healthConnectAvailable.set(true);
-    fixture.componentInstance
-      .healthConnectPermissions.set({
-        steps: false,
-        exercise: true,
-        distance: true,
-        speed: true,
-        heartRate: true,
-        restingHeartRate: false,
-        sleep: false,
-        weight: false,
-        bodyFat: false,
-        allGranted: false
-      });
-
-    fixture.detectChanges();
-
-    expect(text(fixture.nativeElement))
-      .toContain(
-        'Diagnóstico natación Garmin'
-      );
-    expect(text(fixture.nativeElement))
-      .not.toContain(
-        'Leer datos ahora'
-      );
-
-    fixture.componentInstance
-      .healthConnectPermissions.update(
-        permissions => ({
-          ...permissions!,
-          speed: false
-        })
-      );
-
-    fixture.detectChanges();
-
-    expect(text(fixture.nativeElement))
-      .not.toContain(
-        'Diagnóstico natación Garmin'
-      );
-  });
-
 
   it('renders safe swimming defaults and subread errors', () => {
     const fixture =

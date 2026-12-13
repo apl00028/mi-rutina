@@ -1669,22 +1669,6 @@ export class SettingsAppearance {
 
               }
 
-              @if (
-                swimmingPermissionsGranted()
-              ) {
-                <button
-                  type="button"
-                  class="settings-action"
-                  [disabled]="
-                    healthConnectLoading()
-                  "
-                  (click)="
-                    readGarminSwimmingMetrics()
-                  "
-                >
-                  Diagnóstico natación Garmin
-                </button>
-              }
             </div>
 
             @if (

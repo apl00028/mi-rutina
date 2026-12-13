@@ -177,10 +177,17 @@
           }
         </h2>
 
-        @if (
-          authView() === 'create' ||
-          authView() === 'login'
-        ) {
+        @if (authView() === 'create') {
+          <p>
+            {{
+              language() === 'es'
+                ? 'Necesitarás un código de tu entrenador.'
+                : 'You will need a code from your trainer.'
+            }}
+          </p>
+        }
+
+        @if (authView() === 'login') {
           <div
             class="access-role-toggle"
             role="group"

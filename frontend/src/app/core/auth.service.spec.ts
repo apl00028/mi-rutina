@@ -909,19 +909,10 @@ describe(
 
 
     it(
-      'bootstraps a verified identity without Aptus access',
+      'leaves a new identity unregistered until it redeems a code',
       async () => {
-        await service.signUpWithPassword(
-          'test@example.com',
-          'secret-password',
-          'trainer'
-        );
-
-        const access =
-          service.resolveAccess();
-
-        const meRequest =
-          await expectMeRequest();
+        const access = service.resolveAccess();
+        const meRequest = await expectMeRequest();
 
         meRequest.flush({
           user_id: 'user-123',
@@ -933,95 +924,10 @@ describe(
           onboarding_completed: false
         });
 
-        const bootstrapRequest =
-          await expectMeRequest(
-            `${environment.apiUrl}/me/bootstrap`
-          );
-
-        expect(
-          bootstrapRequest.request.method
-        ).toBe('POST');
-        expect(
-          bootstrapRequest.request.body
-        ).toEqual({
-          role: 'trainer'
+        await expect(access).resolves.toMatchObject({
+          access_status: 'unregistered'
         });
-
-        bootstrapRequest.flush({
-          user_id: 'user-123',
-          email: 'new@example.com',
-          access_status: 'active',
-          plan: 'free',
-          role: 'trainer',
-          expires_at: null,
-          onboarding_completed: false
-        });
-
-        await expect(access)
-          .resolves.toMatchObject({
-            access_status: 'active',
-            plan: 'free',
-            role: 'trainer',
-            onboarding_completed: false
-          });
-
-        expect(
-          localStorage.getItem(
-            'aptus-signup-intent-v1'
-          )
-        ).toBeNull();
-      }
-    );
-
-
-    it(
-      'defaults manipulated signup roles to athlete access',
-      async () => {
-        localStorage.setItem(
-          'aptus-signup-intent-v1',
-          JSON.stringify({
-            email: 'test@example.com',
-            role: 'admin'
-          })
-        );
-
-        const access =
-          service.resolveAccess();
-        const meRequest =
-          await expectMeRequest();
-
-        meRequest.flush({
-          user_id: 'user-123',
-          email: 'test@example.com',
-          access_status: 'unregistered',
-          plan: null,
-          role: null,
-          expires_at: null,
-          onboarding_completed: false
-        });
-
-        const bootstrapRequest =
-          await expectMeRequest(
-            `${environment.apiUrl}/me/bootstrap`
-          );
-
-        expect(
-          bootstrapRequest.request.body
-        ).toEqual({
-          role: 'user'
-        });
-
-        bootstrapRequest.flush({
-          user_id: 'user-123',
-          email: 'test@example.com',
-          access_status: 'active',
-          plan: 'free',
-          role: 'user',
-          expires_at: null,
-          onboarding_completed: false
-        });
-
-        await access;
+        http.expectNone(`${environment.apiUrl}/me/bootstrap`);
       }
     );
 

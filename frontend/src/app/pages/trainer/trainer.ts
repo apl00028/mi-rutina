@@ -1,3 +1,4 @@
+import { AccessCodeCard } from '../../features/access-codes/access-code-card';
 import { PullRefresh } from '../../core/pull-refresh.component';
 import { RoutineEditor } from '../../features/routines/components/routine-editor/routine-editor';
 import { copyRoutine, newRoutine, RoutineDocument, RoutineEditorContext } from '../../features/routines/domain/routine-editor';
@@ -27,7 +28,7 @@ type TrainerView = 'dashboard' | 'athletes' | 'templates';
 @Component({
   selector: 'app-trainer',
   standalone: true,
-  imports: [PullRefresh,CommonModule, FormsModule, RouterLink, RoutineEditor],
+  imports: [AccessCodeCard, PullRefresh,CommonModule, FormsModule, RouterLink, RoutineEditor],
   templateUrl: './trainer.html',
   styleUrl: './trainer.scss',
 })

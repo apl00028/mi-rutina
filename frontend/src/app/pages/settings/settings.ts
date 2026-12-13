@@ -1,3 +1,4 @@
+import { AccessCodeCard } from '../../features/access-codes/access-code-card';
 import { environment } from '../../../environments/environment';
 import { TrainingExportService } from '../../core/training-export.service';
 import {
@@ -104,6 +105,7 @@ const settingsSections = [
   selector: 'app-settings-hub',
   standalone: true,
   imports: [
+    AccessCodeCard,
     RouterLink,
     LucideChevronRight,
     LucideDatabase,
@@ -118,6 +120,8 @@ const settingsSections = [
       <header class="settings-header">
         <h1>Ajustes</h1>
       </header>
+
+      <app-access-code-card />
 
       <nav
         class="settings-list"

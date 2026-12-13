@@ -564,3 +564,25 @@ footer {
     gap: 12px;
   }
 }
+
+
+.code-form {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.code-form input {
+  min-height: 56px;
+  box-sizing: border-box;
+  border: 1px solid var(--aptus-border);
+  border-radius: var(--aptus-radius-md);
+  background: var(--aptus-surface);
+  color: var(--aptus-text);
+  font: inherit;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+}

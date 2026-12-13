@@ -53,6 +53,10 @@ export class AccessPending
     signal<string | null>(null);
 
 
+  readonly code =
+    signal('');
+
+
   constructor(
     public auth: AuthService,
     private router: Router
@@ -143,6 +147,37 @@ export class AccessPending
     } finally {
       this.checking.set(false);
     }
+  }
+
+
+  async redeem(
+    event: Event
+  ): Promise<void> {
+    event.preventDefault();
+
+    if (this.checking() || !this.code().trim()) {
+      return;
+    }
+
+    this.checking.set(true);
+    this.error.set(null);
+
+    try {
+      await this.auth.redeemAccessCode(
+        this.code().trim()
+      );
+    } catch (err: any) {
+      this.error.set(
+        err?.message === 'invalid_code'
+          ? 'Ese código no vale. Revísalo o pide otro a tu entrenador.'
+          : 'No se pudo comprobar el código. Inténtalo de nuevo.'
+      );
+      this.checking.set(false);
+      return;
+    }
+
+    this.checking.set(false);
+    await this.checkStatus(false);
   }
 
 

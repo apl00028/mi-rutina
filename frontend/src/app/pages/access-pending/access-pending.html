@@ -41,6 +41,38 @@
     </header>
 
 
+    @if (me()?.access_status === 'unregistered') {
+
+      <div class="intro">
+        <h1>Escribe tu código</h1>
+        <p>Pídeselo a tu entrenador. Al entrar, él podrá ver tus entrenamientos.</p>
+      </div>
+
+      <form class="code-form" (submit)="redeem($event)">
+        <input
+          type="text"
+          aria-label="Código de acceso"
+          placeholder="XXXXX-XXXXX"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          maxlength="20"
+          [value]="code()"
+          (input)="code.set($any($event.target).value)"
+        />
+        <button type="submit" class="primary-action" [disabled]="checking() || !code().trim()">
+          {{ checking() ? 'Comprobando…' : 'Entrar' }}
+        </button>
+      </form>
+
+      @if (error()) {
+        <div class="error-message" role="alert">{{ error() }}</div>
+      }
+
+      <button type="button" class="sign-out" (click)="signOut()">Cerrar sesión</button>
+
+    } @else {
+
     @if (
       me()?.access_status === 'suspended'
     ) {
@@ -212,6 +244,8 @@
           : 'Once your access is approved, you will be able to continue directly to Aptus.'
       }}
     </footer>
+
+    }
 
   </section>
 </main>

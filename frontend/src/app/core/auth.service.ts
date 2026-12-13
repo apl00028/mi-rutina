@@ -943,47 +943,6 @@ export class AuthService {
   }
 
 
-  private signupRoleForCurrentUser():
-    SignupRole {
-    const authenticatedEmail =
-      this.user()?.email
-        ?.trim()
-        .toLowerCase();
-
-    if (!authenticatedEmail) {
-      return 'user';
-    }
-
-    try {
-      const stored =
-        localStorage.getItem(
-          SIGNUP_INTENT_STORAGE_KEY
-        );
-
-      if (!stored) {
-        return 'user';
-      }
-
-      const intent =
-        JSON.parse(stored) as Partial<SignupIntent>;
-
-      if (
-        intent.email !== authenticatedEmail ||
-        (
-          intent.role !== 'user' &&
-          intent.role !== 'trainer'
-        )
-      ) {
-        return 'user';
-      }
-
-      return intent.role;
-    } catch {
-      return 'user';
-    }
-  }
-
-
   async signInWithGoogle():
     Promise<void> {
     const redirectTo =
@@ -1554,32 +1513,6 @@ export class AuthService {
   }
 
 
-  async bootstrapMe(
-    role: SignupRole = 'user'
-  ):
-    Promise<AptusMe> {
-    const me =
-      await this.requestWithAuth(
-        async headers =>
-          await firstValueFrom(
-            this.http.post<AptusMe>(
-              `${this.apiUrl}/me/bootstrap`,
-              { role },
-              {
-                headers
-              }
-            )
-          )
-      );
-
-    this.me.set(
-      me
-    );
-
-    return me;
-  }
-
-
   async deleteAccount():
     Promise<void> {
     await this.requestWithAuth(
@@ -1619,22 +1552,53 @@ export class AuthService {
         true
       );
 
-    if (
-      me.access_status ===
-      'unregistered'
-    ) {
-      const bootstrapped =
-        await this.bootstrapMe(
-          this.signupRoleForCurrentUser()
-        );
-
-      this.clearSignupIntent();
-
-      return bootstrapped;
-    }
-
     this.clearSignupIntent();
 
+    // Sin registro libre: una identidad nueva se queda en
+    // 'unregistered' hasta canjear un código del entrenador.
     return me;
+  }
+
+
+  async redeemAccessCode(
+    code: string
+  ): Promise<void> {
+    const {
+      error
+    } =
+      await this.client.rpc(
+        'redeem_access_code',
+        { p_code: code }
+      );
+
+    if (error) {
+      throw error;
+    }
+
+    this.me.set(null);
+  }
+
+
+  async createAccessCode():
+    Promise<{ code: string; expiresAt: string }> {
+    const {
+      data,
+      error
+    } =
+      await this.client.rpc(
+        'create_access_code'
+      );
+
+    if (error) {
+      throw error;
+    }
+
+    const row =
+      (data as { code: string; expires_at: string }[])[0];
+
+    return {
+      code: row.code,
+      expiresAt: row.expires_at
+    };
   }
 }

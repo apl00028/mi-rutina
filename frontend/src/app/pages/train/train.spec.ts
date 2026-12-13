@@ -103,8 +103,10 @@ describe('Train first workout flow', () => {
         HttpTestingController
       );
 
-    localStorage.removeItem(
-      'aptus-settings-v1'
+    // Estas pruebas cubren la vista detallada; el modo fácil tiene las suyas.
+    localStorage.setItem(
+      'aptus-settings-v1',
+      JSON.stringify({ simpleMode: false })
     );
 
     vi.spyOn(

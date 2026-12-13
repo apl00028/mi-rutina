@@ -37,7 +37,7 @@ export const DEFAULT_SETTINGS:
   theme: 'system',
   textSize: 'normal',
   reduceMotion: false,
-  simpleMode: false
+  simpleMode: true
 };
 
 const STORAGE_KEY =
@@ -201,7 +201,7 @@ export class SettingsService {
       reduceMotion:
         Boolean(value.reduceMotion),
       simpleMode:
-        Boolean(value.simpleMode)
+        value.simpleMode !== false
     };
   }
 
@@ -228,7 +228,8 @@ export class SettingsService {
     );
 
     root.classList.add(
-      `aptus-theme-${settings.theme}`
+      // El modo fácil es claro salvo que se pida oscuro expresamente.
+      `aptus-theme-${settings.simpleMode && settings.theme === 'system' ? 'light' : settings.theme}`
     );
 
     root.classList.add(

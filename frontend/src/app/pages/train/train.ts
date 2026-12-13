@@ -1,3 +1,4 @@
+import { EasyWorkout } from './easy-workout';
 import { PullRefresh } from '../../core/pull-refresh.component';
 import { WorkoutOutboxService } from '../../core/workout-outbox.service';
 import { WorkoutInactivityService } from '../../core/workout-inactivity.service';
@@ -244,7 +245,8 @@ type AutosaveStatus =
 @Component({
   selector: 'app-train',
   standalone: true,
-  imports: [PullRefresh,
+  imports: [
+    EasyWorkout,PullRefresh,
     CommonModule,
     LucideCheck,
     LucideCircle,
@@ -257,6 +259,10 @@ type AutosaveStatus =
 export class Train implements OnInit, OnDestroy {
   readonly refreshPage = async () => { await this.loadRoutine(); await this.loadWorkoutHistory(); this.restoreActiveWorkout(); };
 
+  readonly self = this;
+  easy(): boolean {
+    return this.settingsService.settings().simpleMode;
+  }
   routine = signal<Routine | null>(null);
   loading = signal(true);
   error = signal<string | null>(null);

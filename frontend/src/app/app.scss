@@ -999,3 +999,19 @@
     animation: none;
   }
 }
+
+// Modo fácil: sin barras, solo tres botones abajo.
+.app-shell.easy-shell {
+  display: block;
+  .sidebar, .topbar { display: none; }
+  .app-main { margin: 0; padding-bottom: 84px; }
+}
+.easy-nav {
+  position: fixed; inset: auto 0 0 0; z-index: 30; display: flex;
+  background: #fff; border-top: 1px solid #d5dde3; padding-bottom: env(safe-area-inset-bottom);
+  a {
+    flex: 1; display: grid; place-items: center; min-height: 72px; font-size: 1.25rem;
+    color: #46586a; text-decoration: none; border-top: 4px solid transparent;
+  }
+  a.active { color: #0b5d52; border-top-color: #0b5d52; font-weight: 700; }
+}

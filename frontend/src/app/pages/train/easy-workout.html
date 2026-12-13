@@ -1,0 +1,154 @@
+@let train = t();
+
+@if (train.visibleActiveWorkout() && train.activeSession(); as session) {
+  <section class="screen">
+    @if (train.cancelConfirmationOpen()) {
+      <div class="center">
+        <h1>¿Borrar este entrenamiento?</h1>
+        <p>Lo que has hecho hoy no se guardará.</p>
+      </div>
+      <button type="button" class="big main" (click)="train.closeCancelWorkoutConfirmation()">No, seguir</button>
+      <button type="button" class="big" [disabled]="train.cancellingWorkout()" (click)="train.cancelWorkout()">Sí, borrarlo</button>
+    } @else if (leaving()) {
+      <div class="center"><h1>¿Qué quieres hacer?</h1></div>
+      <button type="button" class="big main" (click)="leaving.set(false)">Seguir entrenando</button>
+      <button type="button" class="big" [disabled]="train.workoutLoading()" (click)="pause()">Dejarlo para luego</button>
+      <button type="button" class="big" [disabled]="train.workoutLoading()" (click)="finish()">Terminar por hoy</button>
+      <button type="button" class="link" (click)="discard()">Borrar este entrenamiento</button>
+    } @else if (listing()) {
+      <button type="button" class="link start" (click)="listing.set(false)">Volver</button>
+      <h1>Ejercicios</h1>
+      @for (exercise of session.exercises; track exercise.exerciseId) {
+        <button type="button" class="row" [disabled]="train.isExerciseCompleted(exercise)" (click)="goTo(exercise)">
+          <strong>{{ exercise.name }}</strong>
+          <span>{{ train.isExerciseCompleted(exercise) ? 'Hecho' : train.exerciseProgressLabel(exercise) + ' series' }}</span>
+        </button>
+      }
+    } @else if (resting()) {
+      <div class="center">
+        <h1>Descansa</h1>
+        <div class="clock" role="timer">{{ train.restTimerLabel() }}</div>
+        @if (step(); as next) {
+          <p>Después: {{ next.exercise.name }}, serie {{ next.setIndex + 1 }} de {{ next.exercise.sets }}</p>
+        }
+      </div>
+      <button type="button" class="big main" (click)="train.skipRestTimer()">Seguir ya</button>
+      <button type="button" class="big" (click)="train.addRestTime(30)">Descansar más</button>
+      <button type="button" class="link" (click)="leaving.set(true)">Parar</button>
+    } @else if (step(); as current) {
+      @let exercise = current.exercise;
+      <div class="top">
+        <button type="button" class="link" (click)="leaving.set(true)">Salir</button>
+        <button type="button" class="link" (click)="listing.set(true)">
+          Ejercicio {{ current.position }} de {{ current.total }}
+        </button>
+      </div>
+      <div class="title">
+        <h1 class="small">{{ exercise.name }}</h1>
+        <app-exercise-help [exerciseId]="exercise.exerciseId" [name]="exercise.name" />
+      </div>
+      @if (hasPhoto(exercise.exerciseId)) {
+        <img [src]="photo(exercise.exerciseId)" [alt]="'Cómo se hace: ' + exercise.name" />
+      }
+      <p class="set">Serie {{ current.setIndex + 1 }} de {{ exercise.sets }}</p>
+
+      @if (train.isDurationExercise(exercise)) {
+        @if (train.setTimerForSet(exercise.exerciseId, current.setIndex)?.status === 'running') {
+          <div class="clock" role="timer">{{ train.setTimerLabel(exercise.exerciseId, current.setIndex) }}</div>
+        } @else {
+          <div class="stepper">
+            <button type="button" aria-label="Menos tiempo" (click)="change('durationSeconds', -5)">−</button>
+            <div><strong>{{ value('durationSeconds') ?? 0 }} s</strong><span>tiempo</span></div>
+            <button type="button" aria-label="Más tiempo" (click)="change('durationSeconds', 5)">+</button>
+          </div>
+          <button type="button" class="big" (click)="train.startTimedSet(exercise.exerciseId, current.setIndex, true)">Contar el tiempo</button>
+        }
+      } @else {
+        @if (train.supportsWeight(exercise)) {
+          <div class="stepper">
+            <button type="button" aria-label="Menos peso" (click)="change('weight', -2.5)">−</button>
+            <div><strong>{{ value('weight') ?? '—' }} kg</strong><span>peso</span></div>
+            <button type="button" aria-label="Más peso" (click)="change('weight', 2.5)">+</button>
+          </div>
+        }
+        @if (train.supportsReps(exercise)) {
+          <div class="stepper">
+            <button type="button" aria-label="Menos repeticiones" (click)="change('reps', -1)">−</button>
+            <div><strong>{{ value('reps') ?? '—' }}</strong><span>repeticiones</span></div>
+            <button type="button" aria-label="Más repeticiones" (click)="change('reps', 1)">+</button>
+          </div>
+        }
+      }
+      <div class="spacer"></div>
+      <button type="button" class="big main" [disabled]="train.workoutLoading() || train.isBetweenSides(exercise, current.setIndex)" (click)="done()">
+        {{ doneLabel() }}
+      </button>
+    } @else {
+      <div class="center">
+        <h1>Muy bien</h1>
+        <p>Has hecho todos los ejercicios.</p>
+      </div>
+      <button type="button" class="big main" [disabled]="train.workoutLoading()" (click)="finish()">Terminar</button>
+    }
+    @if (train.workoutError()) { <p class="error" role="alert">{{ train.workoutError() }}</p> }
+    @if (train.autosaveStatus() === 'error') { <p class="error" role="alert">No se ha podido guardar.</p> }
+  </section>
+} @else if (train.workoutFinishSummary()) {
+  <section class="screen">
+    <div class="center">
+      <h1>Muy bien</h1>
+      <p>Entrenamiento terminado y guardado.</p>
+    </div>
+    <button type="button" class="big main" (click)="train.closeWorkoutFinishSummary()">Volver al inicio</button>
+  </section>
+} @else if (daysView()) {
+  <section class="screen">
+    <h1>Mis días</h1>
+    <div class="card"><span>Esta semana</span><strong>{{ thisWeek() }} {{ thisWeek() === 1 ? 'día' : 'días' }}</strong></div>
+    @for (day of days(); track day.id) {
+      <div class="row"><strong>{{ day.name }}</strong><span>{{ day.date }}</span></div>
+    } @empty {
+      <p>Todavía no has terminado ningún entrenamiento.</p>
+    }
+  </section>
+} @else if (picking()) {
+  <section class="screen">
+    <button type="button" class="link start" (click)="picking.set(false)">Volver</button>
+    <h1>Elige el día</h1>
+    @for (session of train.routine()?.sessions; track session.sessionId) {
+      <button type="button" class="row" (click)="chosenSession.set(session.sessionId); picking.set(false)">
+        <strong>{{ session.label || session.name }}</strong>
+        <span>{{ session.exercises.length }} ejercicios</span>
+      </button>
+    }
+  </section>
+} @else {
+  <section class="screen">
+    <h1>Hola</h1>
+    @if (train.loading()) {
+      <p role="status">Cargando…</p>
+    } @else if (train.activeWorkout() && train.activeSession(); as paused) {
+      <div class="card"><span>Lo dejaste a medias</span><strong>{{ paused.label || paused.name }}</strong></div>
+      <button type="button" class="big main huge" (click)="start()">Seguir</button>
+    } @else if (today(); as session) {
+      <div class="card">
+        <span>Hoy toca</span>
+        <strong>{{ session.label || session.name }}</strong>
+        <span>{{ session.exercises.length }} ejercicios</span>
+      </div>
+      <button type="button" class="big main huge" [disabled]="train.workoutLoading()" (click)="start()">
+        {{ train.workoutLoading() ? 'Un momento…' : 'Empezar' }}
+      </button>
+      @if ((train.routine()?.sessions?.length ?? 0) > 1) {
+        <button type="button" class="big" (click)="picking.set(true)">Hacer otro día</button>
+      }
+    } @else {
+      <p>Todavía no tienes ejercicios. Pídeselos a tu entrenador.</p>
+    }
+    @if (train.error()) {
+      <p class="error" role="alert">{{ train.error() }}</p>
+      <button type="button" class="big" (click)="train.refreshPage()">Reintentar</button>
+    }
+    @if (train.workoutError()) { <p class="error" role="alert">{{ train.workoutError() }}</p> }
+  </section>
+}

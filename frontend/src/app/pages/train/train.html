@@ -1,6 +1,9 @@
 <app-pull-refresh [refresh]="refreshPage" [disabled]="loading() || !!activeWorkout()">
-<main class="train-page">
+<main class="train-page" [class.easy]="easy()">
   @if (outbox.pendingCount()) { <p role="status">Sesión finalizada en este dispositivo. Pendiente de sincronizar ({{ outbox.pendingCount() }}).</p> }
+  @if (easy()) {
+    <app-easy-workout [t]="self" />
+  } @else {
   @if (inactivityReminder()) {
     <section class="workout-header" aria-label="Recordatorio de entrenamiento">
       <div><h2>¿Sigues entrenando?</h2><p>Parece que llevas un tiempo sin registrar actividad.</p></div>
@@ -1629,6 +1632,7 @@
         }
       }
     </section>
+  }
   }
 </main>
 

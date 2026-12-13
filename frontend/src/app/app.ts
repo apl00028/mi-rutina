@@ -6,6 +6,7 @@ import {
   Component,
   HostListener,
   OnDestroy,
+  effect,
   signal
 } from '@angular/core';
 
@@ -157,6 +158,14 @@ export class App implements OnDestroy {
     private runningSync: RunningHealthConnectSyncService,
     private swimmingSync: SwimmingHealthConnectSyncService
   ) {
+    // En modo fácil la portada es la pantalla de entrenar.
+    effect(() => {
+      const me = this.aptusMe();
+      if (me?.access_status === 'active' && this.easyShell() && this.currentUrl() === '/') {
+        void this.router.navigateByUrl('/entrenar', { replaceUrl: true });
+      }
+    });
+
     this.runningSync.start();
     this.swimmingSync.start();
     this.outbox.start();
@@ -440,6 +449,10 @@ export class App implements OnDestroy {
     );
   }
 
+
+  easyShell(): boolean {
+    return this.settingsService.settings().simpleMode && !this.isTrainer();
+  }
 
   isTrainer(): boolean {
     const me =

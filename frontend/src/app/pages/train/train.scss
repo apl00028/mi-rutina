@@ -2220,3 +2220,6 @@ button:disabled {
   > div { flex: 1; min-width: 0; }
   .help-button { margin-right: 0; }
 }
+
+// Modo fácil: la pantalla ocupa todo el ancho.
+.train-page.easy { max-width: none; margin: 0; padding: 0; }

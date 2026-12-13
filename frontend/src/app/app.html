@@ -3,6 +3,7 @@
 } @else {
   <div
     class="app-shell"
+    [class.easy-shell]="easyShell()"
     [class.sidebar-expanded]="sidebarExpanded()"
     [class.sidebar-collapsed]="!sidebarExpanded()"
     [class.workout-session-active]="
@@ -860,5 +861,12 @@
         </a>
       }
     </nav>
-  </div>
+    @if (easyShell() && !workoutSessionState.shouldHideBottomNav()) {
+    <nav class="easy-nav" aria-label="Menú">
+      <a routerLink="/entrenar" [class.active]="currentUrl() === '/entrenar' || currentUrl() === '/'">Hoy</a>
+      <a routerLink="/entrenar" [queryParams]="{ vista: 'dias' }" [class.active]="currentUrl().includes('vista=dias')">Mis días</a>
+      <a routerLink="/ajustes" [class.active]="currentUrl().startsWith('/ajustes')">Ajustes</a>
+    </nav>
+  }
+</div>
 }

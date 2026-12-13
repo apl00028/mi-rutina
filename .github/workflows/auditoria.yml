@@ -22,7 +22,7 @@ jobs:
           npm install @capacitor/core@^8.5.1 @capacitor/android@^8.5.1
           npm install -D @capacitor/cli@^8.5.1
           npm install https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
-          npm audit fix --omit=dev
+          npm install @angular/common@^21.2.25 @angular/compiler@^21.2.25 @angular/core@^21.2.25 @angular/forms@^21.2.25 @angular/platform-browser@^21.2.25 @angular/router@^21.2.25 @angular/compiler-cli@^21.2.25
           echo AUDIT-WEB; npm audit --omit=dev || true
       - name: Servidor
         working-directory: backend

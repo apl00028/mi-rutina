@@ -22,11 +22,19 @@ jobs:
       - run: npm ci
       - run: npx ng build
       - run: npx cap sync android
-      - run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - run: chmod +x gradlew && ./gradlew assembleDebug bundleRelease --no-daemon
         working-directory: frontend/android
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk Aptus.apk
+      - run: cp android/app/build/outputs/bundle/release/app-release.aab Aptus-sin-firmar.aab
+      - name: Permisos que pide la app
+        run: $(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)aapt2 dump permissions Aptus.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Aptus-android
           path: frontend/Aptus.apk
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Aptus-play-sin-firmar
+          path: frontend/Aptus-sin-firmar.aab
           retention-days: 30

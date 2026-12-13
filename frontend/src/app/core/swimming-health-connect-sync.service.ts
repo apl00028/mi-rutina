@@ -110,7 +110,8 @@ export class SwimmingHealthConnectSyncService
 
   supported(): boolean {
     return (
-      Capacitor.isNativePlatform()
+      environment.healthConnect
+      && Capacitor.isNativePlatform()
       && Capacitor.getPlatform() ===
         'android'
     );

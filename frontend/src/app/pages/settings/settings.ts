@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { TrainingExportService } from '../../core/training-export.service';
 import {
   Component,
@@ -1544,6 +1545,7 @@ export class SettingsAppearance {
       </section>
 
 
+      @if (healthEnabled) {
       <section class="settings-panel">
         <div class="settings-field">
           <app-health-connect-account-control />
@@ -2227,7 +2229,7 @@ export class SettingsAppearance {
           }
         </section>
       }
-
+      }
 
       <p class="settings-note">
         Aptus no modifica ningún dato de Garmin
@@ -2248,6 +2250,7 @@ export class SettingsData
   ) {}
 
 
+  readonly healthEnabled = environment.healthConnect;
   readonly healthConnectAvailable =
     signal<boolean | null>(
       null
@@ -2316,7 +2319,7 @@ export class SettingsData
 
   async ngOnInit():
     Promise<void> {
-    await this.refreshHealthConnect();
+    if (this.healthEnabled) await this.refreshHealthConnect();
   }
 
 

@@ -28,7 +28,7 @@ import {
           <h1>Política de privacidad de Aptus</h1>
 
           <p>
-            Última actualización: 26 de agosto de 2026.
+            Última actualización: 13 de diciembre de 2026.
           </p>
 
           <h2>1. Qué datos puede tratar Aptus</h2>
@@ -41,43 +41,7 @@ import {
             y recuperación.
           </p>
 
-          <h2>2. Datos de Health Connect</h2>
-
-          <p>
-            En dispositivos Android compatibles, y únicamente
-            después de que concedas los permisos correspondientes,
-            Aptus puede leer desde Health Connect:
-          </p>
-
-          <ul>
-            <li>pasos;</li>
-            <li>sesiones de ejercicio;</li>
-            <li>frecuencia cardiaca en reposo;</li>
-            <li>sesiones y duración del sueño;</li>
-            <li>peso corporal;</li>
-            <li>porcentaje de grasa corporal.</li>
-          </ul>
-
-          <p>
-            Aptus solicita únicamente permisos de lectura de
-            Health Connect. No escribe ni modifica datos en
-            Health Connect.
-          </p>
-
-          <p>
-            En la versión actual de Aptus, los datos leídos desde
-            Health Connect se utilizan para mostrarlos dentro de
-            la aplicación y no se envían al backend de Aptus ni
-            se almacenan en la cuenta del usuario.
-          </p>
-
-          <p>
-            Los permisos de Health Connect pueden concederse,
-            revisarse o retirarse desde los ajustes del dispositivo
-            en cualquier momento.
-          </p>
-
-          <h2>3. Para qué utilizamos los datos</h2>
+          <h2>2. Para qué utilizamos los datos</h2>
 
           <p>
             Los datos almacenados en Aptus se utilizan para
@@ -88,11 +52,11 @@ import {
           </p>
 
           <p>
-            Aptus no utiliza los datos de Health Connect para
-            publicidad ni para vender información personal.
+            Aptus no utiliza tus datos para publicidad ni para
+            vender información personal.
           </p>
 
-          <h2>4. Servicios e infraestructura</h2>
+          <h2>3. Servicios e infraestructura</h2>
 
           <p>
             Aptus utiliza Supabase para funciones de autenticación
@@ -107,7 +71,7 @@ import {
             respectivas condiciones y medidas de seguridad.
           </p>
 
-          <h2>5. Conservación de los datos</h2>
+          <h2>4. Conservación de los datos</h2>
 
           <p>
             Los datos asociados a tu cuenta se conservan mientras
@@ -116,12 +80,13 @@ import {
           </p>
 
           <p>
-            Los datos procedentes de Health Connect que actualmente
-            solo se leen para su visualización no se almacenan de
-            forma persistente por Aptus.
+            Esta versión de Aptus no lee datos de Health Connect.
+            Las actividades de natación o carrera sincronizadas
+            con versiones anteriores se conservan en tu cuenta
+            hasta que la elimines.
           </p>
 
-          <h2>6. Eliminación de cuenta y datos</h2>
+          <h2>5. Eliminación de cuenta y datos</h2>
 
           <p>
             Puedes eliminar tu cuenta directamente desde
@@ -143,7 +108,7 @@ import {
             </a>.
           </p>
 
-          <h2>7. Seguridad</h2>
+          <h2>6. Seguridad</h2>
 
           <p>
             Aptus utiliza autenticación y comunicaciones cifradas
@@ -152,7 +117,7 @@ import {
             autorización.
           </p>
 
-          <h2>8. Contacto</h2>
+          <h2>7. Contacto</h2>
 
           <p>
             Para consultas relacionadas con privacidad,
@@ -163,7 +128,7 @@ import {
             </a>.
           </p>
 
-          <h2>9. Cambios en esta política</h2>
+          <h2>8. Cambios en esta política</h2>
 
           <p>
             Esta política puede actualizarse cuando cambien las

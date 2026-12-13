@@ -1,3 +1,4 @@
+import { environment } from '../../environments/environment';
 import { computed, effect, EffectRef, Inject, Injectable, InjectionToken, Injector, OnDestroy, signal, untracked } from '@angular/core';
 import { App as NativeApp } from '@capacitor/app';
 import { Capacitor, PluginListenerHandle } from '@capacitor/core';
@@ -44,7 +45,7 @@ export class RunningHealthConnectSyncService implements OnDestroy {
   ) {}
 
   supported(): boolean {
-    return Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
+    return environment.healthConnect && Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
   }
 
   start(): void {

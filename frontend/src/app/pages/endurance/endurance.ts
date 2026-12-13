@@ -1997,7 +1997,8 @@ export class Endurance
     boolean {
 
     return (
-      Capacitor.isNativePlatform()
+      environment.healthConnect
+      && Capacitor.isNativePlatform()
       && Capacitor.getPlatform() === 'android'
     );
   }
@@ -2669,7 +2670,8 @@ export class Endurance
         null;
 
       const isAndroid =
-        Capacitor.isNativePlatform()
+        environment.healthConnect
+        && Capacitor.isNativePlatform()
         && Capacitor.getPlatform() ===
           'android';
 

@@ -3,10 +3,43 @@ on:
   push:
     branches: [auditoria]
 permissions:
-  contents: read
+  contents: write
 jobs:
-  mirar:
+  arreglar:
     runs-on: ubuntu-latest
     steps:
-      - run: |
-          for v in 8.5.0 8.5.1 8.7.1; do npm pack -q @capacitor/android@$v >/dev/null; echo "== $v"; tar -xOzf capacitor-android-$v.tgz package/capacitor/src/main/java/com/getcapacitor/cordova/MockCordovaWebViewImpl.java | grep -n -B2 -A2 "triggerEvent\|eval("; done
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Web
+        working-directory: frontend
+        run: |
+          npm ci --ignore-scripts
+          npm install @capacitor/core@~8.5.1 @capacitor/android@~8.5.1
+          npm install -D @capacitor/cli@~8.5.1
+          npm install https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
+          node -e "const f=require('fs'),l=JSON.parse(f.readFileSync('package-lock.json'));for(const k in l.packages)if(k.startsWith('node_modules/@angular/'))delete l.packages[k];f.writeFileSync('package-lock.json',JSON.stringify(l,null,2))"
+          rm -rf node_modules
+          npm install @angular/common@^21.2.25 @angular/compiler@^21.2.25 @angular/core@^21.2.25 @angular/forms@^21.2.25 @angular/platform-browser@^21.2.25 @angular/router@^21.2.25 @angular/compiler-cli@^21.2.25
+          echo AUDIT-WEB; node scripts/patch-capacitor-cordova-event.cjs; grep '"version"' node_modules/@capacitor/{core,android,cli}/package.json; npm audit --omit=dev || true
+      - name: Servidor
+        working-directory: backend
+        run: |
+          sed -i 's/^fastapi==.*/fastapi>=0.133,<0.137/; s/^python-dotenv==.*/python-dotenv==1.2.2\nstarlette>=1.3.1,<2/; s/^pytest==.*/pytest==9.0.3/' requirements.txt
+          pip install -r requirements.txt
+          v=$(pip show fastapi | sed -n 's/^Version: //p')
+          sed -i "s/^fastapi>=.*/fastapi==$v/" requirements.txt
+          echo VERSIONES; pip freeze | grep -iE "^(fastapi|starlette)="
+          pytest -q
+          pip install pip-audit
+          echo AUDIT-PY; pip-audit -r requirements.txt || true
+      - name: Guardar
+        run: |
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git add frontend/package.json frontend/package-lock.json backend/requirements.txt
+          git commit -m "Actualiza dependencias con avisos de seguridad"
+          git push

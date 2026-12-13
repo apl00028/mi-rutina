@@ -1,6 +1,9 @@
 import asyncio
 
 from fastapi import HTTPException
+import asyncio
+
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 import httpx
 import pytest
@@ -54,31 +57,6 @@ def test_normal_user_cannot_list_trainer_athletes():
     app.dependency_overrides[
         require_user
     ] = normal_user
-
-    try:
-        response = client.get(
-            "/api/v1/trainer/athletes",
-            headers={
-                "Authorization":
-                    "Bearer token-123"
-            },
-        )
-    finally:
-        app.dependency_overrides.pop(
-            require_user,
-            None,
-        )
-
-    assert response.status_code == 403
-    assert response.json() == {
-        "detail": "Trainer access required"
-    }
-
-
-def test_admin_cannot_list_trainer_athletes():
-    app.dependency_overrides[
-        require_user
-    ] = admin_user
 
     try:
         response = client.get(
@@ -655,31 +633,6 @@ def test_normal_user_cannot_list_swimming_sessions():
     assert response.status_code == 403
 
 
-def test_admin_cannot_list_running_sessions():
-    app.dependency_overrides[
-        require_user
-    ] = admin_user
-
-    try:
-        response = client.get(
-            (
-                "/api/v1/trainer/athletes/"
-                "athlete-1/running-sessions"
-            ),
-            headers={
-                "Authorization":
-                    "Bearer token-123"
-            },
-        )
-    finally:
-        app.dependency_overrides.pop(
-            require_user,
-            None,
-        )
-
-    assert response.status_code == 403
-
-
 def test_trainer_athletes_route_does_not_accept_trainer_id_parameter(
     monkeypatch,
 ):
@@ -778,28 +731,6 @@ def test_normal_user_cannot_list_trainer_templates():
     app.dependency_overrides[
         require_user
     ] = normal_user
-
-    try:
-        response = client.get(
-            "/api/v1/trainer/templates",
-            headers={
-                "Authorization":
-                    "Bearer token-123"
-            },
-        )
-    finally:
-        app.dependency_overrides.pop(
-            require_user,
-            None,
-        )
-
-    assert response.status_code == 403
-
-
-def test_admin_cannot_list_trainer_templates():
-    app.dependency_overrides[
-        require_user
-    ] = admin_user
 
     try:
         response = client.get(
@@ -1243,7 +1174,7 @@ def test_delete_template_classifies_only_upstream_foreign_key_conflicts(
     }
 
 
-@pytest.mark.parametrize("user", [normal_user, admin_user])
+@pytest.mark.parametrize("user", [normal_user])
 def test_delete_template_still_requires_trainer_role(monkeypatch, user):
     from app.domains.trainer import router as trainer_api
 
@@ -1260,6 +1191,17 @@ def test_delete_template_still_requires_trainer_role(monkeypatch, user):
     finally:
         app.dependency_overrides.pop(require_user, None)
     assert response.status_code == 403
+
+
+def test_administrator_also_acts_as_trainer():
+    from app.domains.trainer.router import require_trainer
+
+    admin = asyncio.run(admin_user())
+    assert require_trainer(admin) is admin
+
+    with pytest.raises(HTTPException) as blocked:
+        require_trainer(asyncio.run(normal_user()))
+    assert blocked.value.status_code == 403
 
 
 def test_delete_template_still_requires_authentication():

@@ -156,7 +156,7 @@ describe(
 
 
     it(
-      'blocks admins',
+      'lets the administrator coach too',
       async () => {
         getMe.mockResolvedValue({
           access_status:
@@ -168,9 +168,7 @@ describe(
         const result =
           await runGuard();
 
-        expect(
-          guardPath(result)
-        ).toBe('/');
+        expect(result).toBe(true);
       }
     );
 

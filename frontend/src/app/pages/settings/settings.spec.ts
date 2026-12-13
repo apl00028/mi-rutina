@@ -279,7 +279,7 @@ describe('Settings pages', () => {
     expect(text(fixture.nativeElement)).toContain('Clientes, invitaciones y permisos compartidos.');
     auth.me.update(me => me ? { ...me, role: 'admin' } : me); fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('a[href="/ajustes/conexiones"]')).toBeTruthy();
-    expect(text(fixture.nativeElement)).toContain('Entrenadores, invitaciones y permisos que compartes.');
+    expect(text(fixture.nativeElement)).toContain('Clientes, invitaciones y permisos compartidos.');
   });
 
   it('shows account identity and default units', () => {

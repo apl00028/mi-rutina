@@ -235,7 +235,7 @@ def test_non_json_error_and_void(api):
     assert client.post(f"{BASE}/connections/invitations/{ID}/accept").status_code == 204
 
 
-@pytest.mark.parametrize("role,path", [("trainer", "athlete"), ("user", "trainer"), ("admin", "trainer")])
+@pytest.mark.parametrize("role,path", [("trainer", "athlete"), ("user", "trainer")])
 def test_wrong_creation_role(api, role, path):
     client, state, calls = api
     state["role"] = role

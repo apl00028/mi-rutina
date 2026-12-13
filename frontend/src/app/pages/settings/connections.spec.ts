@@ -68,8 +68,14 @@ describe('Connection settings', () => {
     await start(); const panel = fixture.debugElement.query(By.directive(ConnectionInvitations)).componentInstance;
     api.relationships.mockClear(); panel.accepted.emit(); await settle(); expect(api.relationships).toHaveBeenCalledTimes(1);
   });
-  it('admin manages its own connection explicitly in athlete context', async () => {
+  it('shows the administrator the trainer context', async () => {
     resolveAccess.mockResolvedValue({role:'admin',access_status:'active'}); await start();
+    const panel = fixture.debugElement.query(By.directive(ConnectionInvitations)).componentInstance;
+    expect(panel.context).toBe('trainer');
+    expect(fixture.nativeElement.textContent).toContain('Añadir cliente');
+  });
+  it('lets an athlete manage its own connection', async () => {
+    resolveAccess.mockResolvedValue({role:'user',access_status:'active'}); await start();
     const panel = fixture.debugElement.query(By.directive(ConnectionInvitations)).componentInstance;
     expect(panel.context).toBe('athlete');
     expect(fixture.nativeElement.textContent).toContain('Añadir entrenador');

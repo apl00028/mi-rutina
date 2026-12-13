@@ -818,9 +818,9 @@ describe(
             )
         ).toBeNull();
         expect(
-          fixture.componentInstance.error()
-        ).toBe(
-          'El enlace de recuperación no es válido o ha caducado.'
+          fixture.componentInstance.recoveryNotice.message()
+        ).toContain(
+          'Este enlace no vale'
         );
         expect(
           window.location.search
@@ -1082,8 +1082,10 @@ describe(
             .recoveryMode()
         ).toBe(false);
         expect(
-          fixture.componentInstance.error()
-        ).toBe('Expired');
+          fixture.componentInstance.recoveryNotice.message()
+        ).toContain(
+          'Este enlace no vale'
+        );
       }
     );
 

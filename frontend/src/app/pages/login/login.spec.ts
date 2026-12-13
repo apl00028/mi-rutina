@@ -507,6 +507,31 @@ describe(
 
 
     it(
+      'keeps the failed recovery notice if the screen is created again',
+      async () => {
+        setLoginSearch('?recovery=1&code=abc');
+        authMock.exchangePasswordRecoveryCode
+          .mockRejectedValueOnce(new Error('no verifier'));
+
+        const first = TestBed.createComponent(Login);
+        first.detectChanges();
+        await first.whenStable();
+        await flushPromises();
+        first.destroy();
+
+        setLoginSearch('');
+        const second = TestBed.createComponent(Login);
+        second.detectChanges();
+        await flushPromises();
+        second.detectChanges();
+
+        expect(second.nativeElement.textContent)
+          .toContain('en el mismo navegador');
+      }
+    );
+
+
+    it(
       'exchanges web recovery auth codes explicitly',
       async () => {
         setLoginSearch(

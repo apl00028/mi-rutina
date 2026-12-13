@@ -541,12 +541,12 @@
       </div>
     }
 
-    @if (error()) {
+    @if (error() || recoveryNotice.message()) {
       <div
         class="status error"
         role="alert"
       >
-        {{ error() }}
+        {{ error() || recoveryNotice.message() }}
       </div>
     }
   </section>

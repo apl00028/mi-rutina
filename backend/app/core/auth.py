@@ -9,6 +9,7 @@ import httpx
 from fastapi import HTTPException, Security, status
 
 from app.core.http_client import (
+    get_with_fresh_token_retry,
     get_supabase_http_client,
 )
 from app.core.supabase_jwt import (
@@ -232,7 +233,8 @@ async def get_gymos_access(
     try:
         client = get_supabase_http_client()
 
-        response = await client.get(
+        response = await get_with_fresh_token_retry(
+            client,
             (
                 f"{supabase_url}"
                 "/rest/v1/gymos_users"

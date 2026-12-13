@@ -17,6 +17,7 @@ import {
   AuthService,
   AptusMe
 } from '../../core/auth.service';
+import { RecoveryNotice } from './recovery-notice';
 
 import {
   aptusEntryRoute
@@ -109,6 +110,8 @@ export class Login {
 
   readonly verificationEmail =
     signal('');
+
+  readonly recoveryNotice = inject(RecoveryNotice);
 
   constructor(
     public auth: AuthService,
@@ -253,16 +256,11 @@ export class Login {
       }
 
       if (!recoverySession) {
-        if (!this.error()) {
-          this.error.set(
-            authReturnError ??
-            (
-              this.language() === 'es'
-                ? 'El enlace de recuperación no es válido o ha caducado.'
-                : 'The recovery link is invalid or has expired.'
-            )
-          );
-        }
+        this.recoveryNotice.message.set(
+          this.language() === 'es'
+            ? 'Este enlace no vale: ya se ha usado, ha caducado o se ha abierto en otro navegador. Pide uno nuevo y ábrelo en el mismo navegador desde el que lo pidas.'
+            : 'This link does not work: it was already used, has expired or was opened in another browser. Request a new one and open it in the same browser you request it from.'
+        );
 
         this.recoveryMode.set(
           false
@@ -276,6 +274,8 @@ export class Login {
 
         return;
       }
+
+      this.recoveryNotice.message.set(null);
 
       this.recoveryMode.set(
         true
@@ -667,6 +667,7 @@ export class Login {
     this.authView.set(view);
     this.message.set(null);
     this.error.set(null);
+    this.recoveryNotice.message.set(null);
 
     if (pushHistory) {
       const replaceCurrentForm =

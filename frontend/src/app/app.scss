@@ -1015,3 +1015,6 @@
   }
   a.active { color: #0b5d52; border-top-color: #0b5d52; font-weight: 700; }
 }
+
+// La pantalla de entrenar en modo fácil pone sus propios márgenes.
+.app-shell.easy-shell .content:has(.train-page.easy) { padding: 0; max-width: none; }

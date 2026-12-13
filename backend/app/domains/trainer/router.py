@@ -58,9 +58,9 @@ def require_trainer(
         require_user
     ),
 ) -> AuthenticatedUser:
-    # Admin access is intentionally not included here:
-    # the project has no generic admin-as-trainer pattern.
-    if user.role != "trainer":
+    # El administrador actúa también como entrenador (solo de sus clientes:
+    # la base de datos exige la relación y los permisos).
+    if user.role not in {"trainer", "admin"}:
         raise HTTPException(
             status_code=(
                 status.HTTP_403_FORBIDDEN

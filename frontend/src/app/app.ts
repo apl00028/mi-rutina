@@ -458,9 +458,14 @@ export class App implements OnDestroy {
     const me =
       this.aptusMe();
 
+    // El administrador también entrena: usa la vista de entrenador
+    // mientras está dentro de /trainer.
     return (
       me?.access_status === 'active' &&
-      me?.role === 'trainer'
+      (
+        me?.role === 'trainer' ||
+        (me?.role === 'admin' && this.currentUrl().startsWith('/trainer'))
+      )
     );
   }
 

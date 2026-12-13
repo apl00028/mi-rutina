@@ -196,7 +196,7 @@ export class SettingsHub {
         ]
       : [];
     const connections = role === 'user' || role === 'admin' || role === 'trainer'
-      ? [{ icon: 'account', title: 'Conexiones', description: role === 'trainer' ? 'Clientes, invitaciones y permisos compartidos.' : 'Entrenadores, invitaciones y permisos que compartes.', route: '/ajustes/conexiones' }]
+      ? [{ icon: 'account', title: 'Conexiones', description: role === 'trainer' || role === 'admin' ? 'Clientes, invitaciones y permisos compartidos.' : 'Entrenadores, invitaciones y permisos que compartes.', route: '/ajustes/conexiones' }]
       : [];
     return [...athlete, ...settingsSections.slice(0, 3), ...connections, ...settingsSections.slice(3)];
   }

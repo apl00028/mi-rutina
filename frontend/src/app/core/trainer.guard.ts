@@ -38,7 +38,10 @@ export const trainerGuard:
     const me =
       await auth.getMe();
 
-    if (hasActiveRole(me, 'trainer')) {
+    if (
+      hasActiveRole(me, 'trainer') ||
+      hasActiveRole(me, 'admin')
+    ) {
       return true;
     }
 

@@ -38,7 +38,7 @@ export class ConnectionSettings implements OnInit, OnDestroy {
       if (me.access_status !== 'active' || !['trainer', 'user', 'admin'].includes(me.role ?? '')) {
         this.error.set('No tienes autorización para gestionar conexiones.'); return;
       }
-      this.context.set(me.role === 'trainer' ? 'trainer' : 'athlete');
+      this.context.set(me.role === 'trainer' || me.role === 'admin' ? 'trainer' : 'athlete');
       await this.refresh();
     } catch (error) { if (!this.destroyed) this.error.set(connectionError(error)); }
   }

@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth.service';
 
@@ -7,7 +8,7 @@ import { AuthService } from '../../core/auth.service';
 @Component({
   selector: 'app-access-code-card',
   standalone: true,
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink],
   template: `
     @if (allowed()) {
       <section class="invite">
@@ -25,6 +26,14 @@ import { AuthService } from '../../core/auth.service';
         <button type="button" [disabled]="busy()" (click)="create()">
           {{ busy() ? 'Creando…' : code() ? 'Crear otro código' : 'Crear código' }}
         </button>
+
+        @if (isAdmin()) {
+          @if (inTrainerPanel()) {
+            <a routerLink="/">Volver a mi entrenamiento</a>
+          } @else {
+            <a routerLink="/trainer">Ver mis clientes</a>
+          }
+        }
 
         @if (error()) {
           <p role="alert">{{ error() }}</p>
@@ -61,6 +70,16 @@ import { AuthService } from '../../core/auth.service';
       text-align: center;
       user-select: all;
     }
+    a {
+      display: grid;
+      place-items: center;
+      min-height: 48px;
+      border: 1px solid var(--aptus-border);
+      border-radius: var(--aptus-radius-md);
+      color: var(--aptus-text);
+      font-weight: 700;
+      text-decoration: none;
+    }
     button {
       min-height: 48px;
       border: 1px solid var(--aptus-accent);
@@ -74,6 +93,7 @@ import { AuthService } from '../../core/auth.service';
 })
 export class AccessCodeCard {
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
   readonly code = signal<{ code: string; expiresAt: string } | null>(null);
   readonly busy = signal(false);
@@ -83,6 +103,14 @@ export class AccessCodeCard {
   allowed(): boolean {
     const role = this.auth.me?.()?.role;
     return role === 'trainer' || role === 'admin';
+  }
+
+  isAdmin(): boolean {
+    return this.auth.me?.()?.role === 'admin';
+  }
+
+  inTrainerPanel(): boolean {
+    return this.router.url.startsWith('/trainer');
   }
 
   async create(): Promise<void> {

@@ -1,0 +1,3 @@
+-- El administrador actúa también como entrenador (aplicado como migración admin_also_trainer).
+-- Cambia role = 'trainer' por role in ('trainer','admin') en funciones y políticas,
+-- y connection_actor_role() devuelve 'trainer' para el administrador.

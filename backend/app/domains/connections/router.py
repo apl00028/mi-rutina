@@ -50,7 +50,7 @@ async def require_participant(user: AuthenticatedUser = Depends(require_user)) -
 
 
 async def require_inviting_trainer(user: AuthenticatedUser = Depends(require_participant)) -> AuthenticatedUser:
-    if user.role != "trainer":
+    if user.role not in {"trainer", "admin"}:
         raise HTTPException(403, "Operación no autorizada.")
     return user
 

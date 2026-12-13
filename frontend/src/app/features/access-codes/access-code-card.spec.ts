@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { AuthService } from '../../core/auth.service';
 import { AccessCodeCard } from './access-code-card';
@@ -8,7 +9,7 @@ describe('AccessCodeCard', () => {
 
   function render(role: string): HTMLElement {
     TestBed.configureTestingModule({
-      providers: [{ provide: AuthService, useValue: { me: () => ({ role }), createAccessCode } }],
+      providers: [provideRouter([]), { provide: AuthService, useValue: { me: () => ({ role }), createAccessCode } }],
     });
     const fixture = TestBed.createComponent(AccessCodeCard);
     fixture.detectChanges();

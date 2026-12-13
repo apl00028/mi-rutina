@@ -651,7 +651,7 @@ describe(
           }
         };
 
-        supabaseMock.auth.setSession
+        supabaseMock.auth.exchangeCodeForSession
           .mockResolvedValue({
             data: {
               session:
@@ -668,20 +668,12 @@ describe(
               (url: string) => Promise<void>;
           }
         ).handleNativeAuthUrl(
-          (
-            'com.adrianpelaez.aptus://reset-password' +
-            '#access_token=token&refresh_token=refresh'
-          )
+          'com.adrianpelaez.aptus://reset-password?code=recovery-code'
         );
 
         expect(
-          supabaseMock.auth.setSession
-        ).toHaveBeenCalledWith({
-          access_token:
-            'token',
-          refresh_token:
-            'refresh'
-        });
+          supabaseMock.auth.exchangeCodeForSession
+        ).toHaveBeenCalledWith('recovery-code');
 
         expect(
           service.passwordRecoverySession()
@@ -705,6 +697,35 @@ describe(
               originalLocation
           }
         );
+      }
+    );
+
+
+    it(
+      'ignores session tokens sent inside a native link',
+      async () => {
+        const replace = vi.fn();
+        const originalLocation = window.location;
+        Object.defineProperty(window, 'location', {
+          configurable: true,
+          value: { ...originalLocation, replace }
+        });
+        supabaseMock.auth.setSession.mockClear();
+
+        await (
+          service as unknown as {
+            handleNativeAuthUrl: (url: string) => Promise<void>;
+          }
+        ).handleNativeAuthUrl(
+          'com.adrianpelaez.aptus://login#access_token=ajeno&refresh_token=ajeno'
+        );
+
+        expect(supabaseMock.auth.setSession).not.toHaveBeenCalled();
+
+        Object.defineProperty(window, 'location', {
+          configurable: true,
+          value: originalLocation
+        });
       }
     );
 

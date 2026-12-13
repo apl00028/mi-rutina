@@ -408,6 +408,7 @@ describe('Settings pages', () => {
 
 
   it('uses system theme by default and follows a light system preference', () => {
+    localStorage.setItem('aptus-settings-v1', JSON.stringify({ simpleMode: false }));
     const service =
       TestBed.inject(
         SettingsService
@@ -427,6 +428,7 @@ describe('Settings pages', () => {
 
 
   it('keeps system selected while responding to dark system preference changes', () => {
+    localStorage.setItem('aptus-settings-v1', JSON.stringify({ simpleMode: false }));
     const service =
       TestBed.inject(
         SettingsService

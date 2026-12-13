@@ -18,6 +18,9 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npx ng build
+      - run: pip install playwright && playwright install --with-deps chromium
+        working-directory: .
+      - run: python ../.github/e2e/recorrido.py dist/frontend/browser
       - run: npx ng test --watch=false --runner-config vitest-ci.config.mjs
   servidor:
     runs-on: ubuntu-latest

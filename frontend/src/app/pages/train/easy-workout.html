@@ -93,13 +93,13 @@
     @if (train.workoutError()) { <p class="error" role="alert">{{ train.workoutError() }}</p> }
     @if (train.autosaveStatus() === 'error') { <p class="error" role="alert">No se ha podido guardar.</p> }
   </section>
-} @else if (train.workoutFinishSummary()) {
+} @else if (ended() || train.workoutFinishSummary()) {
   <section class="screen">
     <div class="center">
       <h1>Muy bien</h1>
       <p>Entrenamiento terminado y guardado.</p>
     </div>
-    <button type="button" class="big main" (click)="train.closeWorkoutFinishSummary()">Volver al inicio</button>
+    <button type="button" class="big main" (click)="ended.set(false); train.closeWorkoutFinishSummary()">Volver al inicio</button>
   </section>
 } @else if (daysView()) {
   <section class="screen">
@@ -134,7 +134,7 @@
       <div class="card">
         <span>Hoy toca</span>
         <strong>{{ session.label || session.name }}</strong>
-        <span>{{ session.exercises.length }} ejercicios</span>
+        <span>{{ session.exercises.length }} {{ session.exercises.length === 1 ? 'ejercicio' : 'ejercicios' }}</span>
       </div>
       <button type="button" class="big main huge" [disabled]="train.workoutLoading()" (click)="start()">
         {{ train.workoutLoading() ? 'Un momento…' : 'Empezar' }}

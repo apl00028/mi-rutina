@@ -1003,8 +1003,8 @@
 // Modo fácil: sin barras, solo tres botones abajo.
 .app-shell.easy-shell {
   display: block;
-  .sidebar, .topbar { display: none; }
-  .app-main { margin: 0; padding-bottom: 84px; }
+  .sidebar, .topbar, .bottom-nav { display: none; }
+  .app-main { margin: 0; padding: 0; }
 }
 .easy-nav {
   position: fixed; inset: auto 0 0 0; z-index: 30; display: flex;

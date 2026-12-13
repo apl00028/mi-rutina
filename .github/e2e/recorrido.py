@@ -108,8 +108,8 @@ def recorrido(p, sencillo, previo=None):
         pinta('todo hecho')
         pulsa('^terminar$'); pinta('terminado')
         pulsa('volver al inicio'); pinta('inicio despues')
-        page.get_by_text('Mis días').click(); page.wait_for_timeout(1500); pinta('mis dias')
-        page.get_by_text('Ajustes').last.click(); page.wait_for_timeout(1500); pinta('ajustes')
+        page.locator('.easy-nav a', has_text='Mis días').click(); page.wait_for_timeout(1500); pinta('mis dias')
+        page.locator('.easy-nav a', has_text='Ajustes').click(); page.wait_for_timeout(1500); pinta('ajustes')
     except Exception as e:
         print('FALLO DEL RECORRIDO:', str(e)[:600]); foto('estado al fallar')
     print('\nESCRITURAS:', json.dumps(log['escrituras'][-3:], ensure_ascii=False)[:1500])

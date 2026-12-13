@@ -28,6 +28,8 @@ export class EasyWorkout implements OnDestroy {
   readonly listing = signal(false);
   readonly leaving = signal(false);
   readonly frame = signal(0);
+  /** Enseña la confirmación al terminar, haya o no récords. */
+  readonly ended = signal(false);
   private readonly photoTimer = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     ? undefined
     : setInterval(() => this.frame.update(value => 1 - value), 1500);
@@ -162,6 +164,7 @@ export class EasyWorkout implements OnDestroy {
       this.t().resumeWorkout();
       return;
     }
+    this.ended.set(false);
     const session = this.today();
     if (session) await this.t().startWorkout(session);
   }
@@ -179,5 +182,6 @@ export class EasyWorkout implements OnDestroy {
   async finish(): Promise<void> {
     this.leaving.set(false);
     await this.t().finishWorkout();
+    this.ended.set(!this.t().activeWorkout());
   }
 }
